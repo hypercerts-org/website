@@ -1,125 +1,128 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
+import { Geist_Mono, Instrument_Sans } from "next/font/google";
+import { RevealRoot } from "@/components/motion/RevealRoot";
+import { Footer } from "@/components/site/Footer";
+import { Header, HeaderBar } from "@/components/site/Header";
+import { sharedOpenGraph, sharedTwitter } from "@/lib/metadata";
+import { links, siteUrl } from "@/lib/site";
 import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import AnnouncementBanner from "@/components/AnnouncementBanner";
-import { ogImage, sharedOpenGraph, sharedTwitter } from "@/lib/metadata";
+
+const instrument = Instrument_Sans({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  axes: ["wdth"],
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const description =
+  "Hypercerts is an open protocol for funding valuable work. Projects, evaluators, networks and funders can publish records that any app can read, so trust can build up instead of starting over.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://hypercerts.org"),
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "Hypercerts | Open infrastructure for funding ecosystems",
+    default: "Hypercerts | Open infrastructure for funding valuable work",
     template: "%s | Hypercerts",
   },
-  description:
-    "An open protocol connecting valuable work with evidence, evaluations, and funding history, so funders can build on what others already know.",
-  openGraph: {
-    title: "Hypercerts | Open infrastructure for funding ecosystems",
-    description:
-      "An open protocol connecting valuable work with evidence, evaluations, and funding history, so funders can build on what others already know.",
-    url: "https://hypercerts.org",
-    ...sharedOpenGraph,
-  },
-  /* No title or description here, so X and others fall back to each
-     page's own og:title and og:description. */
-  twitter: {
-    ...sharedTwitter,
-    images: [ogImage.url],
-  },
-  /* app/favicon.ico is picked up by file name; browsers that support SVG
-     favicons use these instead. Setting icons here turns off other
-     file-based icons, so the Apple touch icon is listed too. */
-  icons: {
-    icon: [
-      {
-        url: "/brand/favicon/favicon-light.svg",
-        type: "image/svg+xml",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        url: "/brand/favicon/favicon-dark.svg",
-        type: "image/svg+xml",
-        media: "(prefers-color-scheme: dark)",
-      },
-    ],
-    apple: { url: "/brand/favicon/apple-touch-icon.png", sizes: "180x180" },
-  },
+  description,
   keywords: [
     "hypercerts",
     "impact funding",
     "public goods",
-    "resource allocation",
-    "impact evaluation",
+    "funding records",
     "open infrastructure",
     "AT Protocol",
+    "Certified",
   ],
   authors: [{ name: "Hypercerts Foundation" }],
+  openGraph: {
+    ...sharedOpenGraph,
+    title: "Hypercerts | Open infrastructure for funding valuable work",
+    description,
+    url: siteUrl,
+  },
+  twitter: sharedTwitter,
+  icons: {
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/brand/favicon/favicon-light.svg", type: "image/svg+xml", media: "(prefers-color-scheme: light)" },
+      { url: "/brand/favicon/favicon-dark.svg", type: "image/svg+xml", media: "(prefers-color-scheme: dark)" },
+    ],
+    apple: "/brand/favicon/apple-touch-icon.png",
+  },
 };
 
-/* Mobile browser bars and Discord's preview stripe pick this up. */
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#f1f0eb",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+const orgJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
+      name: "Hypercerts Foundation",
+      url: siteUrl,
+      logo: `${siteUrl}/img/hypercerts_logo_horizontal.svg`,
+      description:
+        "An independent nonprofit stewarding the Hypercerts protocol, maintaining open infrastructure, and helping organizations participate.",
+      email: links.email,
+      sameAs: [links.bluesky, links.twitter, links.github, links.linkedin, links.telegram],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: "Hypercerts",
+      publisher: { "@id": `${siteUrl}/#organization` },
+    },
+  ],
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      className={`${instrument.variable} ${geistMono.variable} no-js`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      <body className="font-body pt-[50px]" suppressHydrationWarning>
+      <head>
         <script
-          type="application/ld+json"
+          // reveal animations only run when JS can finish them
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify([
-              {
-                "@context": "https://schema.org",
-                "@type": "Organization",
-                "@id": "https://hypercerts.org/#organization",
-                name: "Hypercerts Foundation",
-                url: "https://hypercerts.org",
-                logo: {
-                  "@type": "ImageObject",
-                  url: "https://hypercerts.org/img/hypercerts_logo_horizontal.svg",
-                },
-                description:
-                  "An independent nonprofit stewarding the Hypercerts protocol, maintaining open infrastructure, and helping organizations participate.",
-                sameAs: [
-                  "https://bsky.app/profile/hypercerts.org",
-                  "https://twitter.com/hypercerts",
-                  "https://github.com/hypercerts-org",
-                  "https://t.me/+o4wPsJ7yEZYzNGFk",
-                ],
-              },
-              {
-                "@context": "https://schema.org",
-                "@type": "WebSite",
-                "@id": "https://hypercerts.org/#website",
-                name: "Hypercerts",
-                url: "https://hypercerts.org",
-                publisher: {
-                  "@id": "https://hypercerts.org/#organization",
-                },
-              },
-            ]),
+            __html: "document.documentElement.classList.remove('no-js')",
           }}
         />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+        />
+      </head>
+      <body className="min-h-svh">
         <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:bg-brand-black focus:text-brand-white focus:px-4 focus:py-2 focus:rounded-brand focus:text-body-sm"
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
         >
           Skip to content
         </a>
-        <Header />
-        <AnnouncementBanner />
-        {children}
+        <Suspense fallback={<HeaderBar pathname="" />}>
+          <Header />
+        </Suspense>
+        <main id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
         <Footer />
-        <div id="banner-status" className="sr-only" aria-live="polite" />
+        <Suspense fallback={null}>
+          <RevealRoot />
+        </Suspense>
       </body>
     </html>
   );

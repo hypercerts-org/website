@@ -1,34 +1,43 @@
+import type { Metadata } from "next";
 import Image from "next/image";
-import { notFound } from "next/navigation";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PostCover } from "@/components/blog/PostCover";
+import { formatDate } from "@/components/home/Latest";
+import { ArrowRight, Button } from "@/components/ui/Button";
 import { fetchBlogPost, fetchBlogPosts } from "@/lib/blog";
 import { blogFeed, openGraphBase, sharedTwitter } from "@/lib/metadata";
+import { links, siteUrl } from "@/lib/site";
 
-interface Props {
-  params: Promise<{ slug: string }>;
+export async function generateStaticParams() {
+  const posts = await fetchBlogPosts();
+  /* With Cache Components the list may not be empty. If the PDS was down
+     during the build, prerender nothing real and let posts render on
+     their first request (the placeholder itself is a 404). */
+  if (!posts.length) return [{ slug: "__placeholder__" }];
+  return posts.map((post) => ({ slug: post.slug }));
 }
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const post = await fetchBlogPost(slug);
-  if (!post) return { title: "Post Not Found" };
+  if (!post) notFound();
+  const url = `${siteUrl}/blog/${slug}`;
   return {
     title: post.title,
     description: post.description,
-    alternates: {
-      canonical: `https://hypercerts.org/blog/${slug}`,
-      types: blogFeed,
-    },
+    alternates: { canonical: url, types: blogFeed },
+    /* openGraphBase only: the card comes from opengraph-image.tsx, and Next
+       copies it to twitter:image. */
     openGraph: {
       ...openGraphBase,
       title: `${post.title} | Hypercerts Blog`,
       description: post.description,
-      url: `https://hypercerts.org/blog/${slug}`,
+      url,
       type: "article",
       publishedTime: new Date(post.pubDate).toISOString(),
       authors: ["Hypercerts Foundation"],
     },
-    /* The card comes from opengraph-image.tsx; Next copies it to twitter:image. */
     twitter: {
       ...sharedTwitter,
       title: post.title,
@@ -37,156 +46,196 @@ export async function generateMetadata({ params }: Props) {
   };
 }
 
-export async function generateStaticParams() {
-  const posts = await fetchBlogPosts();
-  return posts.map((post) => ({ slug: post.slug }));
-}
+/* A post page blocks on its own URL rather than sharing one prefetched
+   shell across posts. That keeps a real 404 status for unknown slugs, and
+   posts are prerendered and cached, so the wait is short. */
+export const instant = false;
 
-export default async function BlogPostPage({ params }: Props) {
+export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
-  const post = await fetchBlogPost(slug);
-
-  if (!post) notFound();
-
-  const date = new Date(post.pubDate).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  const posts = await fetchBlogPosts();
+  const index = posts.findIndex((p) => p.slug === slug);
+  if (index === -1) notFound();
+  const post = posts[index];
 
   const isoDate = new Date(post.pubDate).toISOString();
+  const url = `${siteUrl}/blog/${slug}`;
+
+  /* Two more posts to keep reading: the nearest ones in time, newest first. */
+  const more = posts
+    .map((p, i) => ({ p, i, d: Math.abs(i - index) }))
+    .filter((x) => x.d > 0)
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 2)
+    .sort((a, b) => a.i - b.i)
+    .map((x) => x.p);
+
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "@id": `${url}#article`,
+      headline: post.title,
+      description: post.description,
+      datePublished: isoDate,
+      image: {
+        "@type": "ImageObject",
+        url: `${url}/opengraph-image`,
+        width: 1200,
+        height: 630,
+      },
+      author: {
+        "@type": "Organization",
+        "@id": `${siteUrl}/#organization`,
+        name: "Hypercerts Foundation",
+        url: siteUrl,
+      },
+      publisher: {
+        "@type": "Organization",
+        "@id": `${siteUrl}/#organization`,
+        name: "Hypercerts Foundation",
+        logo: { "@type": "ImageObject", url: `${siteUrl}/img/hypercerts_logo_horizontal.svg` },
+      },
+      mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+        { "@type": "ListItem", position: 2, name: "Blog", item: `${siteUrl}/blog` },
+        { "@type": "ListItem", position: 3, name: post.title },
+      ],
+    },
+  ];
 
   return (
-    <main id="main-content" tabIndex={-1} className="bg-white py-24 md:py-32 outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify([
-            {
-              "@context": "https://schema.org",
-              "@type": "Article",
-              "@id": `https://hypercerts.org/blog/${slug}#article`,
-              headline: post.title,
-              description: post.description,
-              datePublished: isoDate,
-              image: {
-                "@type": "ImageObject",
-                url: `https://hypercerts.org/blog/${slug}/opengraph-image`,
-                width: 1200,
-                height: 630,
-              },
-              author: {
-                "@type": "Organization",
-                "@id": "https://hypercerts.org/#organization",
-                name: "Hypercerts Foundation",
-                url: "https://hypercerts.org",
-              },
-              publisher: {
-                "@type": "Organization",
-                "@id": "https://hypercerts.org/#organization",
-                name: "Hypercerts Foundation",
-                logo: {
-                  "@type": "ImageObject",
-                  url: "https://hypercerts.org/img/hypercerts_logo_horizontal.svg",
-                },
-              },
-              mainEntityOfPage: {
-                "@type": "WebPage",
-                "@id": `https://hypercerts.org/blog/${slug}`,
-              },
-            },
-            {
-              "@context": "https://schema.org",
-              "@type": "BreadcrumbList",
-              itemListElement: [
-                {
-                  "@type": "ListItem",
-                  position: 1,
-                  name: "Home",
-                  item: "https://hypercerts.org",
-                },
-                {
-                  "@type": "ListItem",
-                  position: 2,
-                  name: "Blog",
-                  item: "https://hypercerts.org/blog",
-                },
-                {
-                  "@type": "ListItem",
-                  position: 3,
-                  name: post.title,
-                },
-              ],
-            },
-          ]),
-        }}
-      />
-      <article className="max-w-5xl mx-auto px-6">
-        {/* Back link */}
-        <div className="mx-auto max-w-3xl">
-          <Link
-            href="/blog"
-            className="font-body text-body-sm text-brand-accent hover:text-brand-black transition mb-10 inline-block"
-          >
-            &larr; All posts
-          </Link>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-          {/* Header */}
-          <h1 className="font-display text-[32px] sm:text-[42px] md:text-[56px] leading-[1.05] tracking-[-0.02em] text-brand-black mb-4">
-            {post.title}
-          </h1>
+      <article className="frame mt-[var(--gutter)]" aria-labelledby="post-title">
+        <div className="panel px-[var(--pad)] pb-[calc(var(--pad)*1.5)] pt-[var(--pad)]">
+          <nav aria-label="Breadcrumb" className="rise">
+            <Link
+              href="/blog"
+              className="group inline-flex items-center gap-2 text-[0.95rem] text-ink-2 transition-colors hover:text-ink"
+            >
+              <ArrowRight className="size-3.5 rotate-180 transition-transform group-hover:-translate-x-0.5" />
+              All posts
+            </Link>
+          </nav>
 
-          {post.description && (
-            <p className="font-body text-body-lg text-ui-grey-dark leading-relaxed mb-6">
-              {post.description}
+          <header className="mx-auto mt-14 max-w-[720px] md:mt-20">
+            <p className="t-label rise flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-3">
+              <time dateTime={isoDate}>{formatDate(post.pubDate)}</time>
+              <span aria-hidden>/</span>
+              <span>Hypercerts Foundation</span>
             </p>
+            <h1
+              id="post-title"
+              className="rise mt-6 text-[clamp(2rem,3.7vw,3.25rem)] leading-[1.05] tracking-[-0.032em] font-[420] text-balance"
+              style={{ ["--d" as string]: "60ms" }}
+            >
+              {post.title}
+            </h1>
+            {post.description ? (
+              <p
+                className="t-lead rise mt-7 text-ink-2"
+                style={{ ["--d" as string]: "120ms" }}
+              >
+                {post.description}
+              </p>
+            ) : null}
+          </header>
+
+          {post.image ? (
+            <div
+              className="rise relative mx-auto mt-12 aspect-[16/8] max-w-[1080px] overflow-hidden rounded-[18px] bg-tone md:mt-16"
+              style={{ ["--d" as string]: "180ms" }}
+            >
+              <Image
+                src={post.image}
+                alt=""
+                fill
+                priority
+                sizes="(max-width: 1120px) 100vw, 1080px"
+                className="object-cover"
+              />
+            </div>
+          ) : (
+            <div className="mx-auto mt-12 max-w-[720px] border-t border-line md:mt-16" />
           )}
 
           <div
-            className={`flex items-center gap-4 border-b border-brand-accent/40 pb-8 ${post.image ? "mb-10" : "mb-6"}`}
-          >
-            <time
-              dateTime={isoDate}
-              className="font-body text-body-sm text-ui-grey-dark"
+            className="prose-hc mx-auto mt-12 max-w-[720px] md:mt-16 [&_iframe]:aspect-video [&_iframe]:h-auto [&_iframe]:w-full [&_iframe]:rounded-[14px] [&_iframe]:bg-tone [&_iframe]:my-[2em]"
+            dangerouslySetInnerHTML={{ __html: post.content }}
+          />
+
+          <footer className="mx-auto mt-16 flex max-w-[720px] flex-wrap items-center justify-between gap-4 border-t border-line pt-8">
+            <Link
+              href="/blog"
+              className="group inline-flex items-center gap-2 text-[0.98rem] text-ink transition-colors"
             >
-              {date}
-            </time>
-            <span className="text-ui-separator">|</span>
-            <span className="font-body text-body-sm text-ui-grey-dark">
-              Hypercerts Foundation
-            </span>
-          </div>
-        </div>
-
-        {post.image && (
-          <div className="relative mx-auto mb-12 aspect-[16/8] max-w-3xl overflow-hidden rounded-brand bg-ui-bg">
-            <Image
-              src={post.image}
-              alt=""
-              fill
-              priority
-              sizes="(max-width: 816px) 100vw, 768px"
-              className="object-cover"
-            />
-          </div>
-        )}
-
-        {/* Article content */}
-        <div
-          className="blog-content mx-auto max-w-3xl font-body text-body-lg text-ui-grey-dark leading-relaxed"
-          dangerouslySetInnerHTML={{ __html: post.content }}
-        />
-
-        {/* Footer */}
-        <div className="mx-auto mt-16 max-w-3xl border-t border-ui-separator pt-8">
-          <Link
-            href="/blog"
-            className="font-body text-body-sm text-brand-black font-medium hover:underline"
-          >
-            &larr; All posts
-          </Link>
+              <ArrowRight className="size-3.5 rotate-180 transition-transform group-hover:-translate-x-0.5" />
+              All posts
+            </Link>
+            <a
+              href={post.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="t-mono text-[0.78rem] text-ink-3 transition-colors hover:text-ink"
+            >
+              Also on Leaflet <span aria-hidden>↗</span>
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </footer>
         </div>
       </article>
-    </main>
+
+      {more.length > 0 && (
+        <section className="frame mt-[var(--gutter)]" aria-labelledby="more-title">
+          <div className="panel panel-pad">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <h2 id="more-title" className="t-title reveal">
+                Keep reading
+              </h2>
+              <Button href={links.leaflet} external variant="soft" size="sm">
+                Subscribe on Leaflet
+              </Button>
+            </div>
+            <ul className="mt-10 grid gap-2 md:grid-cols-2" data-stagger>
+              {more.map((p) => (
+                <li key={p.slug} className="reveal">
+                  <Link
+                    href={`/blog/${p.slug}`}
+                    className="group grid h-full gap-0 overflow-hidden rounded-[18px] bg-[#f5f4f0] transition-colors duration-300 hover:bg-tone sm:grid-cols-5"
+                  >
+                    <div className="relative aspect-[16/9] overflow-hidden sm:col-span-2 sm:aspect-auto sm:min-h-[200px]">
+                      <PostCover
+                        post={p}
+                        sizes="(max-width: 640px) 100vw, 260px"
+                        className="transition-transform duration-[1.2s] ease-[var(--ease-soft)] group-hover:scale-[1.03]"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-4 p-6 sm:col-span-3 md:p-7">
+                      <time dateTime={p.pubDate} className="t-mono text-[0.74rem] text-ink-3">
+                        {formatDate(p.pubDate)}
+                      </time>
+                      <h3 className="text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-balance decoration-1 underline-offset-4 group-hover:underline">
+                        {p.title}
+                      </h3>
+                      <span className="mt-auto inline-flex items-center gap-1.5 text-[0.92rem] text-ink">
+                        Read
+                        <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+    </>
   );
 }

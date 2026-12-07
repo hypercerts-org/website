@@ -1,39 +1,66 @@
 # Hypercerts
 
-> Open infrastructure for funding ecosystems. Trust in times of AI.
+> Open infrastructure for funding valuable work. Profiles, endorsements, assessments and funding records that any platform can read, and that always belong to whoever made them.
 
-Hypercerts is an open protocol to connect projects with those who review them, vouch for them, and back them, creating the trust it takes to fund what matters. Funders build on what others already know.
+Hypercerts is an open protocol to connect projects with those who review them, vouch for them, and back them, creating the trust it takes to fund what matters. So funders can build on what others already know.
 
-The Hypercerts Foundation is an independent nonprofit stewarding the protocol, maintaining open infrastructure, and helping organizations participate.
+The Hypercerts Foundation is an independent nonprofit stewarding the protocol, maintaining open infrastructure, and helping organizations participate. It does not fund projects, move money, or decide what counts as impact.
+
+## Hypercerts and Certified
+
+Hypercerts is the protocol. Certified is the infrastructure that helps run it.
+
+- Hypercerts: shared record formats (lexicons under `org.hypercerts.*`) for the work itself, evidence, measurements, evaluations and funding receipts, plus usage guidance. Any app can read and write them. No blockchain, tokens or wallets are needed.
+- Certified: accounts and services run by the Foundation (`app.certified.*`, https://certified.app). People and organizations sign in with an email and a one-time code and get a full AT Protocol account that works across platforms. Organization accounts can have several members with different roles. Badges and endorsements live here too.
+- "Certified" is the name of these accounts and services, not a certification scheme.
+- Nobody needs Certified to use Hypercerts. Platforms can bring their own accounts and host their own data.
+
+Both are built on AT Protocol, the open protocol behind Bluesky, used by more than 40 million people. Records live in repositories their authors control, signed and attributable, and readable by any compatible app.
 
 ## How it works
 
 - Projects and organizations publish profiles, progress updates, and evidence about their work.
 - Networks publish memberships, badges, and endorsements.
 - Evaluators and certifiers contribute certifications and assessments with supporting evidence.
-- Funders use others’ assessments alongside their own and record support for the work.
+- Funders use others' assessments alongside their own and record support for the work.
 
 These are independent contributions, not a mandatory sequence. Each contribution identifies its source; readers decide which evidence and judgments matter. There is no universal score. Publishing a record does not establish that a claim is true.
 
-Hypercerts builds on AT Protocol for portable identities, user-controlled records, and connected applications. Organizations can share approved public information while keeping private information in existing systems.
+Organizations can share approved public information while keeping private information in existing systems. Nobody gives up their database: a platform can keep its own system and publish the shared fields as records. Private data sharing is in development.
 
-Crowdfunding with matching funds is the current use. Crowdfunding signals determine distribution of matching funds. Outcome payments, prize competitions, and milestone bounties are possible next extensions. Impact investing, commerce, and procurement are future possibilities, not supported features or a release schedule. Procurement requires protocol changes.
+## Direction
 
-Trust is shown in one illustrative section, "One project, many signals": one project's record gaining three signals over time. The chart draws the record as a line that steps up with each signal, on a trust axis with no scale. The first, a project update, and the third, a funding record, apply to any field. The second, third-party attestations, can come from several parties and takes two of the chart's four equal steps; what they are depends on the impact area: a peer endorsement, a community evaluation, impact data or certifications, or an expert assessment. Nothing on the page is a calculated trust score.
+1. Make funding records open. Crowdfunding with matching funds is the current use: crowdfunding signals determine how matching funds are distributed.
+2. Let trust travel between platforms and networks: profiles, endorsements and assessments that one network publishes can be read by the next.
+3. Bring the same signals to every decision about valuable work. Outcome payments, prize competitions and milestone bounties are possible next extensions. Impact investing, commerce and procurement are future possibilities, not supported features or a release schedule. Buying something is also funding.
+
+## Beyond funding: Good Market and the Schwab Foundation
+
+Through the Good Market digital commons, thousands of social enterprises, cooperatives, responsible businesses and networks in more than 130 countries are coming onto the shared infrastructure, building a global map of the emerging people and planet economy. The Schwab Foundation for Social Entrepreneurship, in partnership with the World Economic Forum, aims to turn it into action, opening new opportunities for impact funding, social procurement and social innovation. An organization keeps one profile; each network adds what it knows under its own name.
 
 ## Ma Earth case study
 
-Ma Earth's third funding round supported 201 regenerative projects with almost $2.2M ($2.19M reported by Ma Earth). Over a three-week campaign, crowdfunders backed the projects they believed in, each donation a trust signal from donor to project. Those signals determined how $1M in matching funds was distributed. Bottom-up signals from a community that knows these projects keep due diligence costs down, making it possible to move funds to many small projects. Reuse by another application in a later funding process has not yet been demonstrated. Endorsements were not used to allocate the matching funds.
+Ma Earth's third funding round (July 2026) moved almost $2.2M to 201 regenerative projects in 56 countries. Over a three-week campaign, more than 11,700 donors gave almost $1M, and a $1M matching pool plus a $200,000 collective bonus added the rest. During the campaign, crowdfunders backed the projects they believed in, each donation a trust signal from donor to project. Those signals determined how $1M in matching funds was distributed. Bottom-up signals from a community that knows these projects keep due diligence costs down, making it possible to move funds to many small projects. Endorsements were not used to allocate the matching funds. Platforms like GainForest, Silvi, and Restor have already connected or are on their way.
+
+## Site
+
+- [Homepage](https://hypercerts.org/): the idea, how Hypercerts and Certified fit together, Ma Earth in production, Good Market, and the direction
+- [Vision](https://hypercerts.org/vision): where the Foundation is going, and what it does not do
+- [Protocol](https://hypercerts.org/protocol): for builders; record types, ways to connect, what is live and what is in development
+- [For funders](https://hypercerts.org/funders)
+- [For platforms and networks](https://hypercerts.org/platforms)
+- [About the Hypercerts Foundation](https://hypercerts.org/about)
+- [Blog](https://hypercerts.org/blog) ([RSS](https://hypercerts.org/blog/rss.xml))
+- [Contact the Foundation](https://hypercerts.org/contact): form, email team@hypercerts.org, and common questions
 
 ## Links
 
-- [Homepage](https://hypercerts.org/)
-- [About the Hypercerts Foundation](https://hypercerts.org/about)
 - [Ma Earth case study](https://hypercerts.org/blog/3mvru46xfus2r)
-- [Ma Earth results](https://www.maearth.com/)
+- [Share data with each other, keep control of your own (Nov 2026)](https://hypercerts.org/blog/3n2lw7wlfns2s)
+- [Ma Earth](https://www.maearth.com/)
 - [Guide](https://docs.hypercerts.org/guide)
 - [Client integration](https://docs.hypercerts.org/client-integration)
 - [Documentation](https://docs.hypercerts.org/)
-- [Contact the Foundation](https://hypercerts.org/contact)
-- [Blog](https://hypercerts.org/blog)
+- [Certified](https://certified.app)
+- [Lexicons](https://github.com/hypercerts-org/hypercerts-lexicon)
 - [GitHub](https://github.com/hypercerts-org)

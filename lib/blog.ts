@@ -1,4 +1,5 @@
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { cacheLife, cacheTag } from "next/cache";
 
 export interface BlogPost {
   /* The AT Protocol record URI. Unlike the slug, it survives a path change. */
@@ -77,7 +78,7 @@ function applyFacets(plaintext: string, facets?: Facet[]): string {
           } catch {}
           if (safe) {
             openTag = `<a href="${escapeAttr(uri)}" target="_blank" rel="noopener noreferrer">`;
-            closeTag = "</a>";
+            closeTag = '<span class="sr-only"> (opens in a new tab)</span></a>';
             isLink = true;
           } else {
             openTag = "<span>";
@@ -170,10 +171,16 @@ function renderBlock(block: Block): string {
     case "pub.leaflet.blocks.horizontalRule":
       return "<hr />";
     case "pub.leaflet.blocks.iframe": {
-      const iframeSrc = block.url ?? "";
+      let iframeSrc = block.url ?? "";
       try {
-        const scheme = new URL(iframeSrc).protocol;
-        if (scheme !== "https:" && scheme !== "http:") return "";
+        const url = new URL(iframeSrc);
+        if (url.protocol !== "https:" && url.protocol !== "http:") return "";
+        // YouTube embeds load from its no-cookie domain, which sets no
+        // cookies until the reader plays the video.
+        if (/^(www\.|m\.)?youtube\.com$/.test(url.hostname) && url.pathname.startsWith("/embed/")) {
+          url.hostname = "www.youtube-nocookie.com";
+          iframeSrc = url.toString();
+        }
       } catch {
         return "";
       }
@@ -278,9 +285,12 @@ function getBlobUrl(blob?: BlobRef): string | undefined {
 }
 
 export async function fetchBlogPosts(): Promise<BlogPost[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("blog");
   try {
     const url = `${PDS}/xrpc/com.atproto.repo.listRecords?repo=${DID}&collection=${COLLECTION}&limit=100`;
-    const res = await fetch(url, { next: { revalidate: 60 } });
+    const res = await fetch(url);
 
     if (!res.ok) throw new Error(`The PDS responded with ${res.status}`);
 

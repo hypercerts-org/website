@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { NoticePanel } from "@/components/notice/NoticePanel";
+import { Button } from "@/components/ui/Button";
 
 export default function Error({
   error,
@@ -14,26 +16,30 @@ export default function Error({
   }, [error]);
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-white outline-none">
-      <div className="text-center px-6">
-        <h1 className="font-display text-display-2 text-brand-black">
-          Something went wrong
-        </h1>
-        <p className="font-body text-body-lg text-ui-grey-dark mt-4 mb-8">
-          An unexpected error occurred. Please try again.
-        </p>
-        {process.env.NODE_ENV === "development" && error.message && (
-          <p className="font-mono text-body-sm text-red-600 mb-6">
-            {error.message}
-          </p>
-        )}
-        <button
-          onClick={reset}
-          className="inline-block bg-brand-black text-brand-white px-8 py-3 rounded-brand text-body-lg font-medium hover:bg-brand-navy transition"
-        >
-          Try Again
-        </button>
-      </div>
-    </main>
+    <NoticePanel
+      label="Error"
+      title="Something went wrong"
+      preset="ember"
+      still
+      actions={
+        <>
+          <button
+            type="button"
+            onClick={reset}
+            className="inline-flex h-11 items-center rounded-full bg-ink px-5 text-[0.98rem] text-white transition-colors hover:bg-[#2a2a27]"
+          >
+            Try again
+          </button>
+          <Button href="/" variant="soft">
+            Go home
+          </Button>
+        </>
+      }
+    >
+      <p className="t-lead text-ink-2">An unexpected error occurred. Please try again.</p>
+      {process.env.NODE_ENV === "development" && error.message ? (
+        <p className="t-mono mt-5 rounded-[12px] bg-[#fbeee9] px-4 py-3 text-[#a3331a]">{error.message}</p>
+      ) : null}
+    </NoticePanel>
   );
 }

@@ -1,37 +1,23 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/site";
+
+/* Everyone may crawl everything, AI crawlers included: we want the
+   protocol to be understood wherever people ask about it. */
+const aiCrawlers = [
+  "GPTBot",
+  "Claude-Web",
+  "ClaudeBot",
+  "PerplexityBot",
+  "Applebot-Extended",
+  "Google-Extended",
+];
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-      },
-      {
-        userAgent: "GPTBot",
-        allow: "/",
-      },
-      {
-        userAgent: "Claude-Web",
-        allow: "/",
-      },
-      {
-        userAgent: "ClaudeBot",
-        allow: "/",
-      },
-      {
-        userAgent: "PerplexityBot",
-        allow: "/",
-      },
-      {
-        userAgent: "Applebot-Extended",
-        allow: "/",
-      },
-      {
-        userAgent: "Google-Extended",
-        allow: "/",
-      },
+      { userAgent: "*", allow: "/" },
+      ...aiCrawlers.map((userAgent) => ({ userAgent, allow: "/" })),
     ],
-    sitemap: "https://hypercerts.org/sitemap.xml",
+    sitemap: `${siteUrl}/sitemap.xml`,
   };
 }
