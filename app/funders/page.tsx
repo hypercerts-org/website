@@ -8,6 +8,7 @@ import { FundersNext } from "@/components/audience/funders/FundersNext";
 import { FundersProblem } from "@/components/audience/funders/FundersProblem";
 import { FundersProof } from "@/components/audience/funders/FundersProof";
 import { FundersSteps } from "@/components/audience/funders/FundersSteps";
+import { serializeJsonLd } from "@/lib/jsonLd";
 import { pageOpenGraph, sharedTwitter } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
 
@@ -54,7 +55,7 @@ const jsonLd = {
 export default function FundersPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <FundersHero />
       <FundersProblem />
       <FundersChanges />

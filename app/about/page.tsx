@@ -5,6 +5,7 @@ import { AboutOrigins } from "@/components/about/AboutOrigins";
 import { AboutCollaborators, AboutTeam } from "@/components/about/AboutPeople";
 import { AboutWork } from "@/components/about/AboutWork";
 import { collaborators, team } from "@/components/about/data";
+import { serializeJsonLd } from "@/lib/jsonLd";
 import { pageOpenGraph } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
 
@@ -63,7 +64,7 @@ const jsonLd = {
 export default function AboutPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <AboutHero />
       <AboutWork />
       <AboutOrigins />

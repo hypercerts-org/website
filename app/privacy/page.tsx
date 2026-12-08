@@ -54,7 +54,7 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy Policy"
       sections={sections}
-      note={<>Last updated: December 7, 2026</>}
+      note={<>Last updated: December 8, 2026</>}
     >
       <section>
         <h2 id="introduction">1. Introduction</h2>
@@ -118,6 +118,11 @@ export default function PrivacyPage() {
           If you write to us through the contact form on hypercerts.org, we process your email
           address and your message, and, if you give them, your name, your organization, and the
           topic you choose. We also process what you send us by email.
+        </p>
+        <p>
+          When you send the form, Vercel BotID runs an invisible check in your browser to tell
+          people from automated programs. It processes technical signals from your browser and asks
+          nothing of you.
         </p>
 
         <h3>When you visit the Websites</h3>
@@ -325,7 +330,9 @@ export default function PrivacyPage() {
             with service providers that support the operation of the services and process data on
             our behalf, including:
             <ul>
-              <li>Vercel Inc. (website hosting and web analytics)</li>
+              <li>
+                Vercel Inc. (website hosting, web analytics, and the contact form&rsquo;s bot check)
+              </li>
               <li>Railway Corporation (Network Services hosting)</li>
               <li>Cloudflare, Inc. (network and security services)</li>
               <li>

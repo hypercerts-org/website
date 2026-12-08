@@ -7,6 +7,7 @@ import { ProtocolHero } from "@/components/protocol/ProtocolHero";
 import { Resources } from "@/components/protocol/Resources";
 import { Status } from "@/components/protocol/Status";
 import { TwoLayers } from "@/components/protocol/TwoLayers";
+import { serializeJsonLd } from "@/lib/jsonLd";
 import { pageOpenGraph, sharedTwitter } from "@/lib/metadata";
 import { links, siteUrl } from "@/lib/site";
 
@@ -58,7 +59,7 @@ const jsonLd = {
 export default function ProtocolPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <ProtocolHero />
       <TwoLayers />
       <DataModel />
