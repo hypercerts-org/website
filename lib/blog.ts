@@ -13,8 +13,10 @@ export interface BlogPost {
   image?: string;
 }
 
+/* The Foundation's account. The DID stays the same if the account moves to
+   another server; the server is looked up from it (see getPds). */
 const DID = "did:plc:s4puetfspot742ai7y4otuel";
-const PDS = "https://lionsmane.us-east.host.bsky.network";
+const PLC_DIRECTORY = "https://plc.directory";
 const COLLECTION = "site.standard.document";
 const LEAFLET_BASE = "https://hypercerts.leaflet.pub";
 
@@ -274,14 +276,46 @@ interface ATRecord {
   };
 }
 
-function getBlobUrl(blob?: BlobRef): string | undefined {
-  const cid = typeof blob?.ref === "string" ? blob.ref : blob?.ref?.$link;
-  if (!cid) return undefined;
+interface DidDocument {
+  service?: { id?: string; type?: string; serviceEndpoint?: unknown }[];
+}
 
-  const url = new URL(`${PDS}/xrpc/com.atproto.sync.getBlob`);
+/* The server (PDS) the Foundation's account lives on, read from its DID
+   document, so moving the account needs no code change. Cached for an
+   hour. Only someone holding the account's rotation keys can change it. */
+async function getPds(): Promise<string> {
+  "use cache";
+  cacheLife("hours");
+  const res = await fetch(`${PLC_DIRECTORY}/${DID}`);
+  if (!res.ok) throw new Error(`The PLC directory responded with ${res.status}`);
+
+  const doc: DidDocument = await res.json();
+  const endpoint = doc.service?.find(
+    (s) => s.id?.endsWith("#atproto_pds") && s.type === "AtprotoPersonalDataServer",
+  )?.serviceEndpoint;
+  if (typeof endpoint !== "string") throw new Error("The DID document names no PDS");
+
+  const url = new URL(endpoint);
+  if (url.protocol !== "https:") throw new Error("The DID document's PDS is not served over HTTPS");
+  return url.origin;
+}
+
+/* Where the PDS serves one of the Foundation's blobs. Always the
+   Foundation's DID: the server holds many accounts' blobs. For
+   app/blog-image/[cid]/route.ts only; pages use getBlobUrl. */
+export async function getBlobSourceUrl(cid: string): Promise<string> {
+  const url = new URL(`${await getPds()}/xrpc/com.atproto.sync.getBlob`);
   url.searchParams.set("did", DID);
   url.searchParams.set("cid", cid);
   return url.toString();
+}
+
+/* A blob as a path on this site, served by app/blog-image/[cid]/route.ts,
+   so the image optimizer treats it as a local image and never needs the
+   shared server as a remote host. */
+function getBlobUrl(blob?: BlobRef): string | undefined {
+  const cid = typeof blob?.ref === "string" ? blob.ref : blob?.ref?.$link;
+  return cid ? `/blog-image/${encodeURIComponent(cid)}` : undefined;
 }
 
 export async function fetchBlogPosts(): Promise<BlogPost[]> {
@@ -289,7 +323,7 @@ export async function fetchBlogPosts(): Promise<BlogPost[]> {
   cacheLife("minutes");
   cacheTag("blog");
   try {
-    const url = `${PDS}/xrpc/com.atproto.repo.listRecords?repo=${DID}&collection=${COLLECTION}&limit=100`;
+    const url = `${await getPds()}/xrpc/com.atproto.repo.listRecords?repo=${DID}&collection=${COLLECTION}&limit=100`;
     const res = await fetch(url);
 
     if (!res.ok) throw new Error(`The PDS responded with ${res.status}`);

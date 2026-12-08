@@ -19,12 +19,13 @@ const nextConfig: NextConfig = {
     "/blog/*/opengraph-image": ["./assets/fonts/*.ttf"],
   },
   images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "hypercerts.org" },
-      { protocol: "https", hostname: "app.hypercerts.org" },
-      // The PDS that holds the blog: covers and inline images.
-      { protocol: "https", hostname: "lionsmane.us-east.host.bsky.network" },
-    ],
+    // No remote hosts: /_next/image is public, so anyone could make it
+    // fetch and resize whatever a listed host serves. Every image the site
+    // optimizes is local. Blog images come from app/blog-image/[cid]/route.ts,
+    // which only fetches the Foundation's own blobs; the server they live
+    // on is shared by many accounts, so it must never be listed here.
+    // Next 16's defaults already allow only quality 75, and local images
+    // only without a query string.
   },
   async redirects() {
     return [
