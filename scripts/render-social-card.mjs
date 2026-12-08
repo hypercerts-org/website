@@ -3,7 +3,8 @@
 // Writes <outDir>/<page>-YYYY-MM-DD.jpg for each page (outDir defaults to
 // public/img/og). JPEG keeps each card near 100 KB, which every crawler accepts.
 // Then set OG_DATE in lib/metadata.ts to the same date. A new date means new
-// filenames, so messenger caches pick the new cards up.
+// filenames, so messenger caches pick the new cards up. A second set on the
+// same day takes a letter, as in 2026-12-08b.
 // Needs Playwright (npx playwright install chromium, or a local Chrome with
 // PW_CHANNEL=chrome).
 import { chromium } from "playwright";
@@ -13,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const date = process.argv[2];
-if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? "")) {
+if (!/^\d{4}-\d{2}-\d{2}[a-z]?$/.test(date ?? "")) {
   console.error("Usage: node scripts/render-social-card.mjs YYYY-MM-DD [outDir]");
   process.exit(1);
 }
