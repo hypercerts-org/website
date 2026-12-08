@@ -22,7 +22,7 @@ const geistMono = Geist_Mono({
 });
 
 const description =
-  "Hypercerts is an open protocol for funding valuable work. Projects, evaluators, networks and funders can publish records that any app can read, so trust can build up instead of starting over.";
+  "Hypercerts links each project to the people who review it, vouch for it and back it, so trust builds up instead of starting over with every funder.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

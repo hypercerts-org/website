@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Essay } from "@/components/vision/Essay";
 import { VisionAside } from "@/components/vision/VisionAside";
 import { VisionClosing } from "@/components/vision/VisionClosing";
-import { sharedOpenGraph } from "@/lib/metadata";
+import { pageOpenGraph } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
 
 const title = "Vision";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: url },
   openGraph: {
-    ...sharedOpenGraph,
+    ...pageOpenGraph("vision"),
     title: `${title} | Hypercerts`,
     description,
     url,

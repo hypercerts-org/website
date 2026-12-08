@@ -7,7 +7,7 @@ import { ProtocolHero } from "@/components/protocol/ProtocolHero";
 import { Resources } from "@/components/protocol/Resources";
 import { Status } from "@/components/protocol/Status";
 import { TwoLayers } from "@/components/protocol/TwoLayers";
-import { sharedOpenGraph, sharedTwitter } from "@/lib/metadata";
+import { pageOpenGraph, sharedTwitter } from "@/lib/metadata";
 import { links, siteUrl } from "@/lib/site";
 
 const url = `${siteUrl}/protocol`;
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: url },
-  openGraph: { ...sharedOpenGraph, title: `${title} | Hypercerts`, description, url },
+  openGraph: { ...pageOpenGraph("protocol"), title: `${title} | Hypercerts`, description, url },
   twitter: { ...sharedTwitter, title: `${title} | Hypercerts`, description },
 };
 

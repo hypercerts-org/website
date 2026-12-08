@@ -5,7 +5,7 @@ import { AboutOrigins } from "@/components/about/AboutOrigins";
 import { AboutCollaborators, AboutTeam } from "@/components/about/AboutPeople";
 import { AboutWork } from "@/components/about/AboutWork";
 import { collaborators, team } from "@/components/about/data";
-import { sharedOpenGraph } from "@/lib/metadata";
+import { pageOpenGraph } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
 
 const title = "About the Hypercerts Foundation";
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: url },
   openGraph: {
-    ...sharedOpenGraph,
+    ...pageOpenGraph("about"),
     title: `${title} | Hypercerts`,
     description,
     url,
