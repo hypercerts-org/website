@@ -4,7 +4,7 @@ import { ContactForm } from "@/components/contact/ContactForm";
 import { ArrowUpRight } from "@/components/ui/Button";
 import { Label } from "@/components/ui/Section";
 import { GradientField } from "@/components/visual/GradientField";
-import { sharedOpenGraph } from "@/lib/metadata";
+import { pageOpenGraph } from "@/lib/metadata";
 import { links, siteUrl } from "@/lib/site";
 
 const description =
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: "/contact" },
   openGraph: {
-    ...sharedOpenGraph,
+    ...pageOpenGraph("contact"),
     title: "Contact | Hypercerts",
     description,
     url: "/contact",

@@ -8,7 +8,7 @@ import { FundersNext } from "@/components/audience/funders/FundersNext";
 import { FundersProblem } from "@/components/audience/funders/FundersProblem";
 import { FundersProof } from "@/components/audience/funders/FundersProof";
 import { FundersSteps } from "@/components/audience/funders/FundersSteps";
-import { sharedOpenGraph, sharedTwitter } from "@/lib/metadata";
+import { pageOpenGraph, sharedTwitter } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
 
 const title = "For funders";
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: url },
-  openGraph: { ...sharedOpenGraph, title: `${title} | Hypercerts`, description, url },
+  openGraph: { ...pageOpenGraph("funders"), title: `${title} | Hypercerts`, description, url },
   twitter: { ...sharedTwitter, title: `${title} | Hypercerts`, description },
 };
 

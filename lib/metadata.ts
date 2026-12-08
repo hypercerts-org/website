@@ -1,19 +1,40 @@
 import type { Metadata } from "next";
 
-/* The link preview card. Source: scripts/social-card.html, rendered with
-   scripts/render-social-card.mjs.
-   Give a new card a new filename so messenger caches pick it up, and add
-   the old one to retiredOgImages. */
-export const ogImage = {
-  url: "/img/hypercerts-opengraph-2026-12-03.jpg",
-  width: 1200,
-  height: 630,
-  alt: "Hypercerts: open infrastructure for funding valuable work",
+/* The link preview cards, one per main page. Source: scripts/social-card.html,
+   rendered with scripts/render-social-card.mjs into public/img/og/.
+   New cards get a new date, so the filenames change and messenger caches
+   pick them up: set OG_DATE to it and add the old date to retiredOgDates. */
+export const ogPages = ["home", "vision", "funders", "platforms", "protocol", "about", "contact", "blog"] as const;
+export type OgPage = (typeof ogPages)[number];
+
+export const OG_DATE = "2026-12-08";
+
+const ogAlt: Record<OgPage, string> = {
+  home: "Hypercerts: open infrastructure for funding valuable work",
+  vision: "Hypercerts vision: what we choose to fund shapes the future we create. “You can’t vibe code trust.”",
+  funders:
+    "Hypercerts for funders: see what others already know before you decide. A project vouched for by a peer network, assessed by a land trust and backed by its supporters.",
+  platforms: "Hypercerts for platforms and networks: keep your platform, join a larger ecosystem",
+  protocol: "Hypercerts protocol: build on records that outlast any single app",
+  about: "About the Hypercerts Foundation: stewards, not gatekeepers",
+  contact: "Contact the Hypercerts Foundation at team@hypercerts.org",
+  blog: "The Hypercerts blog: updates from the Hypercerts Foundation",
 };
+
+export function ogImagePath(page: OgPage, date: string = OG_DATE) {
+  return `/img/og/${page}-${date}.jpg`;
+}
+
+export function ogImageFor(page: OgPage) {
+  return { url: ogImagePath(page), width: 1200, height: 630, alt: ogAlt[page] };
+}
+
+/* The default card, for the home page and every page without its own. */
+export const ogImage = ogImageFor("home");
 
 /* Earlier cards. Apps like Slack, Discord, and X can fetch a preview image
    again long after a link was shared, so these redirect to the current
-   card (see next.config.ts) instead of breaking old shares. */
+   home card (see next.config.ts) instead of breaking old shares. */
 export const retiredOgImages = [
   "/img/hypercerts_opengraph.jpg",
   "/img/hypercerts_opengraph-v2.jpg",
@@ -21,7 +42,12 @@ export const retiredOgImages = [
   "/img/hypercerts-opengraph-oct-2026.png",
   "/img/hypercerts-opengraph-2026-10-30.png",
   "/img/hypercerts-opengraph-2026-11-10.png",
+  "/img/hypercerts-opengraph-2026-12-03.jpg",
 ];
+
+/* Earlier OG_DATEs. Each page's card from those dates redirects to its
+   current card. */
+export const retiredOgDates: string[] = [];
 
 /* A page that sets its own openGraph or twitter replaces the root one
    entirely, so pages spread these in to keep the shared fields. */
@@ -37,6 +63,12 @@ export const sharedOpenGraph = {
   type: "website",
   images: [ogImage],
 } satisfies Metadata["openGraph"];
+
+/* The shared fields with a page's own card. Next copies the image into
+   twitter:image, so pages don't set it there. */
+export function pageOpenGraph(page: OgPage) {
+  return { ...sharedOpenGraph, images: [ogImageFor(page)] } satisfies Metadata["openGraph"];
+}
 
 export const sharedTwitter = {
   card: "summary_large_image",

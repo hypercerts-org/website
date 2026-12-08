@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { ogImage, retiredOgImages } from "./lib/metadata";
+import { ogImage, ogImagePath, ogPages, retiredOgDates, retiredOgImages } from "./lib/metadata";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -51,6 +51,14 @@ const nextConfig: NextConfig = {
         destination: ogImage.url,
         permanent: false,
       })),
+      // Each page's cards from earlier dates go to its current card.
+      ...retiredOgDates.flatMap((date) =>
+        ogPages.map((page) => ({
+          source: ogImagePath(page, date),
+          destination: ogImagePath(page),
+          permanent: false,
+        })),
+      ),
     ];
   },
 };

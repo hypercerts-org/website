@@ -9,7 +9,7 @@ import { PlatformsFoundation } from "@/components/audience/platforms/PlatformsFo
 import { PlatformsGet } from "@/components/audience/platforms/PlatformsGet";
 import { PlatformsHero } from "@/components/audience/platforms/PlatformsHero";
 import { PlatformsPath } from "@/components/audience/platforms/PlatformsPath";
-import { sharedOpenGraph, sharedTwitter } from "@/lib/metadata";
+import { pageOpenGraph, sharedTwitter } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
 
 const title = "For platforms and networks";
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: url },
-  openGraph: { ...sharedOpenGraph, title: `${title} | Hypercerts`, description, url },
+  openGraph: { ...pageOpenGraph("platforms"), title: `${title} | Hypercerts`, description, url },
   twitter: { ...sharedTwitter, title: `${title} | Hypercerts`, description },
 };
 

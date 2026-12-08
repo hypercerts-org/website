@@ -5,7 +5,7 @@ import { formatDate } from "@/components/home/Latest";
 import { ArrowRight, Button } from "@/components/ui/Button";
 import { Label } from "@/components/ui/Section";
 import { fetchBlogPosts, type BlogPost } from "@/lib/blog";
-import { blogDescription, blogFeed, sharedOpenGraph } from "@/lib/metadata";
+import { blogDescription, blogFeed, pageOpenGraph } from "@/lib/metadata";
 import { links } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: blogDescription,
   alternates: { canonical: "/blog", types: blogFeed },
   openGraph: {
-    ...sharedOpenGraph,
+    ...pageOpenGraph("blog"),
     title: "Blog | Hypercerts",
     description: blogDescription,
     url: "/blog",
