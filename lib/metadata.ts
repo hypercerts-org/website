@@ -10,15 +10,21 @@ export type OgPage = (typeof ogPages)[number];
 export const OG_DATE = "2026-12-08";
 
 const ogAlt: Record<OgPage, string> = {
-  home: "Hypercerts: open infrastructure for funding valuable work",
-  vision: "Hypercerts vision: what we choose to fund shapes the future we create. “You can’t vibe code trust.”",
+  home:
+    "Hypercerts: open infrastructure for funding valuable work. Projects, activities, evidence, measurements, evaluations, endorsements and funding receipts, with the names of the record formats down both sides",
+  vision:
+    "Hypercerts vision: what we choose to fund shapes the future we create. “You can’t vibe code trust.” Holke Brammer, Founder and director",
   funders:
-    "Hypercerts for funders: see what others already know before you decide. A project vouched for by a peer network, assessed by a land trust and backed by its supporters.",
-  platforms: "Hypercerts for platforms and networks: keep your platform, join a larger ecosystem",
-  protocol: "Hypercerts protocol: build on records that outlast any single app",
-  about: "About the Hypercerts Foundation: stewards, not gatekeepers",
-  contact: "Contact the Hypercerts Foundation at team@hypercerts.org",
-  blog: "The Hypercerts blog: updates from the Hypercerts Foundation",
+    "Hypercerts for funders: see what others already know before you decide. A project vouched for by a peer network, assessed by a land trust and backed by its supporters",
+  platforms:
+    "Hypercerts for platforms and networks: keep your platform, join a larger ecosystem. Sign-in with just an email, a network’s badge and one profile for your members",
+  protocol:
+    "Hypercerts protocol: build on records that outlast any single app. Open lexicons for activities, evaluations, measurements, funding receipts, badges and locations",
+  about:
+    "About the Hypercerts Foundation: stewards, not gatekeepers. An independent, grant-funded nonprofit. Hypercerts began at Protocol Labs in 2022 and has run on AT Protocol since September 2025",
+  contact:
+    "Contact the Hypercerts Foundation: start a conversation about funding, a platform or network, or building, or write to team@hypercerts.org",
+  blog: "The Hypercerts blog: updates from the Hypercerts Foundation, with the latest posts",
 };
 
 export function ogImagePath(page: OgPage, date: string = OG_DATE) {
