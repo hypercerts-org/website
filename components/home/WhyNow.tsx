@@ -21,9 +21,8 @@ export function WhyNow() {
           </h2>
           <div className="mt-auto pt-12">
             <p className="t-lead reveal max-w-[44ch] text-ink-2">
-              A polished proposal now takes minutes to write, so a strong application no longer proves
-              much. And AI is moving into the decisions themselves: screening, ranking and recommending
-              where funding and resources go.
+              Funders and platforms are starting to use AI to screen applications, rank projects and
+              recommend where funding and resources go.
             </p>
             <p className="t-lead reveal mt-5 max-w-[44ch] text-ink">
               That can be good news, if these systems know what to trust. Each piece of information needs
@@ -37,6 +36,9 @@ export function WhyNow() {
         <div className="panel grain relative min-h-[520px] overflow-hidden">
           <GradientField preset="dawn" seed={11} />
           <div className="relative z-10 flex h-full flex-col justify-center gap-3 p-[var(--pad)]" data-stagger>
+            <p className="t-statement reveal mb-5 max-w-[28ch] text-ink">
+              A polished proposal now takes minutes to write, so a strong application no longer proves much.
+            </p>
             {said.map((s) => (
               <div
                 key={s.who}

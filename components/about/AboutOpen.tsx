@@ -15,8 +15,9 @@ const open = [
   {
     title: "A monthly community call",
     body: "An open call where we share progress, show what partners are building and take questions.",
-    href: "/contact",
-    cta: "Ask for an invite",
+    href: links.communityCall,
+    external: true,
+    cta: "Subscribe on Luma",
   },
   {
     title: "Code on GitHub",

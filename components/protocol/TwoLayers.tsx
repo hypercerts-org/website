@@ -25,7 +25,7 @@ const hypercerts: [string, string][] = [
 const certified: { k: string; v: string; soon?: boolean }[] = [
   {
     k: "Accounts",
-    v: "AT Protocol accounts with email sign-in and a one-time code. No password, no wallet. Handles on certified.one, or on your own domain.",
+    v: "AT Protocol accounts with email sign-in and a one-time code. No password. Handles on certified.one, or on your own domain.",
   },
   {
     k: "Group accounts",
@@ -48,10 +48,6 @@ const why = [
   [
     "Neutral ground",
     "certified.app is where you manage an account. It doesn't compete with the funding platforms built on top of it.",
-  ],
-  [
-    "Optional by design",
-    "Nobody needs Certified to use Hypercerts. Any AT Protocol account can write the records, on any host.",
   ],
 ];
 
@@ -158,7 +154,7 @@ export function TwoLayers() {
       <div className="panel panel-pad mt-[var(--gutter)]">
         <div className="grid gap-10 lg:grid-cols-12">
           <p className="t-label reveal text-ink-3 lg:col-span-3">Why two names</p>
-          <div className="grid gap-10 sm:grid-cols-3 lg:col-span-9" data-stagger>
+          <div className="grid gap-10 sm:grid-cols-2 lg:col-span-9" data-stagger>
             {why.map(([t, d], i) => (
               <div key={t} className="reveal">
                 <p className="text-[1.15rem] leading-snug tracking-[-0.015em]">{t}</p>

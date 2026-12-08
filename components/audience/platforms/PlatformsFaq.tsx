@@ -1,10 +1,23 @@
+import { TextLink } from "@/components/ui/Button";
 import { Label } from "@/components/ui/Section";
 import { links } from "@/lib/site";
 import { FAQ, type FaqItem } from "../FAQ";
 
 export const platformsFaq: FaqItem[] = [
   {
-    q: "We won't rebuild our platform. Do we have to?",
+    q: "We don't have a platform yet. Where do we start?",
+    a: "Start with our documentation, or reach out to us directly. If you don't have a tech team, we can help you build a platform, or run one on your behalf.",
+    more: (
+      <div className="flex flex-wrap gap-x-6 gap-y-3">
+        <TextLink href={links.docs} external>
+          Read the documentation
+        </TextLink>
+        <TextLink href="/contact">Get in touch</TextLink>
+      </div>
+    ),
+  },
+  {
+    q: "We already have a platform. Do we have to rebuild it?",
     a: "No. Start with read: show what others have published about your members, with an API call. When you're ready, add sign-in, then write your badges and assessments from the app you already have.",
   },
   {
@@ -13,7 +26,7 @@ export const platformsFaq: FaqItem[] = [
   },
   {
     q: "Do our users have to see Hypercerts or Certified?",
-    a: "No. Your members use your product. Handles can sit on your own domain, and the shared records work behind the scenes. Certified is the name of our accounts and services, not a certification scheme, and you don't need it to use Hypercerts.",
+    a: "No. Your members use your product. Handles can sit on your own domain, and the shared records work behind the scenes. Certified is the name of our accounts and services, not a certification scheme.",
   },
   {
     q: "What about data protection?",
@@ -25,7 +38,7 @@ export const platformsFaq: FaqItem[] = [
   },
   {
     q: "Is this a blockchain?",
-    a: "No. There are no tokens or wallets. Records live on AT Protocol, an open network with more than 40 million users, and their authors can correct or delete them.",
+    a: "No. Hypercerts was previously built on blockchain technology, but it isn't needed anymore. Records live on AT Protocol, an open network with more than 40 million users, and their authors can correct or delete them.",
   },
   {
     q: "Who else is connected?",

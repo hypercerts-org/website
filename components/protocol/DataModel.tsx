@@ -64,7 +64,7 @@ const questions: { q: string; recs: Rec[] }[] = [
     ],
   },
   {
-    q: "Do I agree to be named?",
+    q: "Do I agree with what others say about me?",
     recs: [{ nsid: "org.hypercerts.context.acknowledgement", note: "a two-way link, from your own repository" }],
   },
 ];

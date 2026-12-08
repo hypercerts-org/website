@@ -49,7 +49,7 @@ export function Layers() {
             </h2>
             <p className="t-body reveal mt-6 max-w-[40ch] text-ink-2">
               The layers are separate on purpose. Platforms keep their product. Hypercerts keeps the
-              meaning. Certified makes joining easy, and nobody needs it to use Hypercerts.
+              meaning. Certified makes joining easy.
             </p>
             <div className="reveal mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Button href="/protocol#layers" variant="soft" size="sm" arrow>
@@ -131,7 +131,7 @@ export function Layers() {
             <p className="t-statement reveal mt-auto pt-16">
               Accounts that work across platforms.{" "}
               <span className="text-white/75">
-                Sign in with an email code, no password or wallet. Organizations get accounts
+                Sign in with an email code, without a password. Organizations get accounts
                 with roles for their team, and hosting if they don&apos;t run their own server.
               </span>
             </p>

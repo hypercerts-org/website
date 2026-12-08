@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { ArrowRight } from "@/components/ui/Button";
 import { Label } from "@/components/ui/Section";
 
 /* The building blocks of the long-form essay. One reading column, generous
@@ -47,16 +49,37 @@ export function P({ children, lead }: { children: ReactNode; lead?: boolean }) {
   );
 }
 
-export function Quote({ children, cite = "Holke Brammer, Founder and director" }: { children: ReactNode; cite?: string }) {
+/* href: where the quote comes from. The attribution then links there. */
+export function Quote({
+  children,
+  cite = "Holke Brammer, Founder and director",
+  href,
+}: {
+  children: ReactNode;
+  cite?: string;
+  href?: string;
+}) {
   return (
     <figure className="reveal my-12 max-w-[34ch] md:my-16">
-      <blockquote className="t-statement relative text-ink">
+      <blockquote className="t-statement relative text-ink" cite={href}>
         <span aria-hidden className="absolute -left-[0.55em] top-0 text-ink-3">
           &ldquo;
         </span>
         {children}&rdquo;
       </blockquote>
-      <figcaption className="t-label mt-5 text-ink-3">{cite}</figcaption>
+      <figcaption className="t-label mt-5 text-ink-3">
+        {href ? (
+          <Link
+            href={href}
+            className="group underline decoration-ink-3/40 underline-offset-[4px] transition-colors hover:text-ink hover:decoration-ink"
+          >
+            {cite}
+            <ArrowRight className="ml-1.5 inline size-[1.1em] align-[-0.2em] opacity-70 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        ) : (
+          cite
+        )}
+      </figcaption>
     </figure>
   );
 }

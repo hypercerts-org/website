@@ -4,7 +4,7 @@ import { GradientField } from "@/components/visual/GradientField";
 const pains = [
   {
     k: "Applications stopped being a signal",
-    t: "With AI, a polished application takes minutes to write. It no longer shows whether the project behind it does good work.",
+    t: "With AI, a polished application takes minutes to write. It says less than it used to about whether the project behind it does good work.",
   },
   {
     k: "Programs end, and what they learned fades",
@@ -25,7 +25,7 @@ const scale = [
     hot: true,
   },
   {
-    size: "$30 million",
+    size: "$1 million",
     title: "Diligence is affordable, and repeated",
     body: "A large grant can pay for months of review. The next funder pays for its own, and what people on the ground know rarely reaches either report.",
   },

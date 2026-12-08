@@ -3,7 +3,7 @@ import { Label, Panel } from "@/components/ui/Section";
 const sides = [
   {
     k: "For projects",
-    t: "Every funder asks for the same story in a different form. The record built for one rarely counts with the next.",
+    t: "Applying for funding is bureaucratic: each funder wants the same story on its own form. Even the most effective projects often don't know where next year's money will come from.",
   },
   {
     k: "For funders",

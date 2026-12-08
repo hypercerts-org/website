@@ -4,7 +4,7 @@ import { links } from "@/lib/site";
 
 type Col = {
   name: string;
-  tone: "live" | "dev" | "later";
+  tone: "live" | "dev";
   items: [string, string][];
 };
 
@@ -29,25 +29,16 @@ const cols: Col[] = [
       ["Private data sharing", "Choose who sees a record, such as a due diligence report shared only with selected funders. Until then, everything published is public: keep sensitive material in your own systems."],
     ],
   },
-  {
-    name: "Not yet",
-    tone: "later",
-    items: [
-      ["Taking over an account", "Members claiming accounts that a network created for them."],
-    ],
-  },
 ];
 
 const dot = {
   live: "bg-accent",
   dev: "bg-[#e0a526]",
-  later: "bg-ink-3/50",
 };
 
 const head = {
   live: "bg-accent-soft text-accent",
   dev: "bg-[#fbeecb] text-[#8a5d00]",
-  later: "bg-tone text-ink-2",
 };
 
 export function Status() {
@@ -76,7 +67,7 @@ export function Status() {
           </div>
         </div>
 
-        <div className="mt-14 grid gap-[var(--gutter)] md:mt-20 lg:grid-cols-[1.5fr_1fr_1fr]" data-stagger>
+        <div className="mt-14 grid gap-[var(--gutter)] md:mt-20 lg:grid-cols-[1.5fr_1fr]" data-stagger>
           {cols.map((c) => (
             <div key={c.name} className="reveal rounded-[18px] bg-[#f5f4f0] p-6 md:p-7">
               <p className={`t-label inline-flex items-center gap-2 rounded-[6px] px-2.5 py-1 ${head[c.tone]}`}>

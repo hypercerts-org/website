@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { HeroRecords } from "@/components/records/HeroRecords";
-import { ArrowRight, Button } from "@/components/ui/Button";
+import { Button, TextLink } from "@/components/ui/Button";
 import { GradientField } from "@/components/visual/GradientField";
 import { links } from "@/lib/site";
 import { DOMAINS } from "./heroDomains";
@@ -154,19 +153,28 @@ export function Hero() {
               <Button href="/vision" size="lg" arrow>
                 Read the vision
               </Button>
-              <Link
-                href={links.maEarthCase}
-                className="group inline-flex items-center gap-2.5 text-[0.98rem] text-ink-2 transition-colors hover:text-ink"
-              >
-                <span className="relative flex size-2" aria-hidden>
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent/50 motion-reduce:animate-none" />
-                  <span className="relative inline-flex size-2 rounded-full bg-accent" />
-                </span>
-                <span>
-                  Live with Ma Earth: <span className="text-ink">$2.2M to 201 projects</span>
-                </span>
-                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-              </Link>
+              <div className="flex flex-col gap-1.5">
+                <p className="inline-flex items-center gap-2.5 text-[0.98rem] text-ink-2">
+                  <span className="relative flex size-2" aria-hidden>
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent/50 motion-reduce:animate-none" />
+                    <span className="relative inline-flex size-2 rounded-full bg-accent" />
+                  </span>
+                  <span>
+                    Live with Ma Earth:{" "}
+                    <span className="text-ink">
+                      $2.2M to <span aria-hidden>&gt;</span>
+                      <span className="sr-only">more than </span>200 projects
+                    </span>
+                  </span>
+                </p>
+                {/* indented to line up with the text after the dot */}
+                <p className="flex flex-wrap items-center gap-x-5 gap-y-1 pl-[1.125rem] text-[0.92rem]">
+                  <TextLink href={links.maEarthCase}>Read the case study</TextLink>
+                  <TextLink href={links.maEarthProjects} external>
+                    Fund a project<span className="sr-only"> on Ma Earth</span>
+                  </TextLink>
+                </p>
+              </div>
             </div>
           </div>
         </div>

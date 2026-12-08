@@ -124,7 +124,7 @@ export function Essay() {
         </P>
         <P>
           And the old shortcut is breaking. With AI, a polished application takes minutes to write, so it
-          no longer shows whether the project behind it does good work. AI is also moving into the
+          says less than it used to about whether the project behind it does good work. AI is also moving into the
           decisions themselves. That can make them better, if these systems can tell where each piece of
           information comes from and whom to trust. Whoever holds that information will set the terms
           for how valuable work gets funded. That infrastructure is being built today. It must be open,
@@ -147,8 +147,8 @@ export function Essay() {
         <P>
           Funding valuable work is different in two more ways. It is a collective decision, not an
           individual purchase: funders, networks, evaluators and communities each hold part of the
-          picture. And no single company should own that picture. We don&apos;t want to build an Amazon
-          for impact.
+          picture. And no single company should own that picture. We don&apos;t want to build a
+          centralized &ldquo;Amazon for Impact&rdquo;.
         </P>
         <P>
           So we are building the trust that platforms built, without the lock-in. A profile, an
@@ -162,6 +162,12 @@ export function Essay() {
           signal in itself. And a track record built from many independent voices is far harder to fake
           than a well-written application.
         </P>
+        <Quote
+          cite="Holke Brammer, Founder and director, in an interview with Ma Earth, September 2026"
+          href={links.maEarthInterviewPost}
+        >
+          You can&apos;t vibe code trust.
+        </Quote>
       </Chapter>
 
       <Chapter id="protocol-not-platform" index="03" label="How it works" title="A protocol, not a platform">
@@ -227,13 +233,9 @@ export function Essay() {
           An organization keeps one profile. Each network adds what it knows, under its own name. Nobody
           gives up their database, and nobody owns the whole.
         </P>
-        <Quote>The common infrastructure that anybody can use and nobody can abuse.</Quote>
         <P>
           In the end, the impact economy should not be a separate economy. It should be the normal one.
         </P>
-        <div className="reveal mt-8">
-          <TextLink href={links.shareDataPost}>Read the announcement</TextLink>
-        </div>
       </Chapter>
 
       <Chapter id="our-plan" index="05" label="The plan" title="Our plan">
@@ -258,8 +260,11 @@ export function Essay() {
               Donors and projects signed in with their own accounts, each profile belongs to its project,
               and each endorsement shows under the name of the organization that gave it.
             </P>
-            <div className="reveal mt-6">
+            <div className="reveal mt-6 flex flex-wrap gap-x-6 gap-y-3">
               <TextLink href={links.maEarthCase}>Read the Ma Earth case study</TextLink>
+              <TextLink href={links.maEarthProjects} external>
+                Fund projects on Ma Earth
+              </TextLink>
             </div>
           </Step>
         </div>
@@ -299,10 +304,6 @@ export function Essay() {
             open source to journalism to local communities.
           </P>
         </div>
-        <Quote cite="Holke Brammer, Founder and director, at the September 2026 community call">
-          We can build a lot of things, especially in these days, but we want to build the things that are
-          actually being used.
-        </Quote>
       </Chapter>
 
       <Chapter id="what-we-will-not-do" index="06" label="Our limits" title="What we will not do">

@@ -11,7 +11,7 @@ const milestones = [
   {
     when: "September 2025",
     title: "Moved to AT Protocol",
-    body: "We left blockchains for AT Protocol, the open protocol behind Bluesky: no tokens, no wallets, and records in accounts their authors control.",
+    body: "We moved Hypercerts from blockchain technology to AT Protocol, the open protocol behind Bluesky. Anyone can now sign in with an email, and records live in accounts their authors control.",
     link: { href: "/v1-retired", label: "What happened to v1" },
   },
   {
@@ -24,7 +24,6 @@ const milestones = [
     when: "Now",
     title: "Beyond funding",
     body: "Through the Good Market digital commons, thousands of social enterprises, cooperatives and networks in more than 130 countries are coming onto the shared infrastructure.",
-    link: { href: links.shareDataPost, label: "Read the announcement" },
     now: true,
   },
 ];

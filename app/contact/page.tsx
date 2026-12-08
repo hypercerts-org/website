@@ -33,7 +33,7 @@ const faqs: { question: string; answer: string; rich?: ReactNode }[] = [
   {
     question: "What problem does it solve?",
     answer:
-      "Projects repeatedly explain the same work in applications and reports, while funders and networks struggle to reuse what others already know. Hypercerts makes that information attributable and reusable, so evidence and trust can accumulate over time instead of starting from scratch with every funding process.",
+      "Applying for funding is bureaucratic: projects explain the same work again and again, on each funder's own forms, and even the most effective projects often don't know where next year's money will come from. Funders and networks struggle to reuse what others already know. Hypercerts makes that information attributable and reusable, so evidence and trust can accumulate over time instead of starting from scratch with every funding process.",
   },
   {
     question: "What is a hypercert?",
@@ -48,7 +48,7 @@ const faqs: { question: string; answer: string; rich?: ReactNode }[] = [
   {
     question: "What role does AI play?",
     answer:
-      "AI makes polished applications cheap to produce, so funders need signals from outside the application. Hypercerts records are structured and attributable: people and AI agents alike can read them, inspect the evidence behind them, and see who contributed each assessment. Hypercerts does not verify impact or make funding decisions itself. It provides open, shared context for the people and systems that do.",
+      "A polished proposal now takes minutes to write, so a strong application no longer proves much, and funders need signals from outside it. At the same time, funders and platforms are starting to use AI to screen applications, rank projects and recommend where funding goes. That can help, if these systems know what to trust. Hypercerts records are structured and attributable: people and AI agents alike can read them, inspect the evidence behind them, and see who contributed each assessment. Hypercerts does not verify impact or make funding decisions itself. It provides open, shared context for the people and systems that do.",
   },
   {
     question: "Do we need to replace our existing platform?",
@@ -58,10 +58,11 @@ const faqs: { question: string; answer: string; rich?: ReactNode }[] = [
   {
     question: "Do I need a blockchain or cryptocurrency to use Hypercerts?",
     answer:
-      "No. Hypercerts records are built on AT Protocol, the open protocol also used by Bluesky, which provides portable identities and signed data repositories. Applications can use different payment systems where needed; blockchain transactions and cryptocurrency are not required to publish or use Hypercerts records.",
+      "No. Hypercerts was previously built on blockchain technology, but it isn't needed anymore. Hypercerts records are built on AT Protocol, the open protocol also used by Bluesky, which provides portable identities and signed data repositories. Applications can use different payment systems where needed; blockchain transactions and cryptocurrency are not required to publish or use Hypercerts records.",
     rich: (
       <>
-        No. Hypercerts records are built on{" "}
+        No. Hypercerts was previously built on blockchain technology, but it isn&apos;t needed anymore.
+        Hypercerts records are built on{" "}
         <a href={links.atproto} target="_blank" rel="noopener noreferrer" className={ext}>
           AT Protocol
         </a>

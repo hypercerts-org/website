@@ -14,6 +14,7 @@ const stats = [
 
 const did = [
   "Donors and projects signed in with their own accounts. Each project's profile belongs to the project.",
+  "Projects could apply to the round with the profile information they already had on Restor, instead of entering it again.",
   "Donations steered how the matching funds were shared. Each donation counted as a signal of trust from a donor to a project.",
   "Endorsements show under the name of the organization that gave them, and informed funders looking at projects.",
   "The records are public and in shared formats. Other platforms can read them, while the projects still own them.",

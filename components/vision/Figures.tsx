@@ -16,7 +16,7 @@ export function DiligenceFigure() {
       label: "A large share of the grant",
     },
     {
-      amount: "$30 million",
+      amount: "$1 million",
       note: "Diligence is affordable, but every funder repeats it",
       fill: 5,
       repeat: 3,
@@ -135,7 +135,7 @@ export function StackFigure() {
     },
   ];
   return (
-    <Figure caption="Hypercerts records work on any AT Protocol account. Nobody needs Certified to use Hypercerts.">
+    <Figure caption="Hypercerts records work on any AT Protocol account.">
       <ol className="grid gap-1.5">
         {layers.map((l) => (
           <li

@@ -3,16 +3,12 @@ import { Label } from "@/components/ui/Section";
 
 export const fundersFaq: FaqItem[] = [
   {
-    q: "Is this crypto?",
-    a: "No. Hypercerts has used no blockchain, tokens or wallets since September 2025. Records live on AT Protocol, an open network with more than 40 million users, and their authors can correct or delete them.",
-  },
-  {
     q: "Does Hypercerts move money?",
     a: "No. Your platform or payment provider handles the money, as it does today. A funding receipt records that a payment happened: who funded what, when and how much. Donors can stay anonymous.",
   },
   {
     q: "Who decides what counts as impact?",
-    a: "Not us. The Foundation doesn't decide who to trust or what counts. Organizations, funders, networks and evaluators say what they know under their own names, and you choose whose word you rely on.",
+    a: "The Foundation doesn't decide who to trust or what counts. Organizations, funders, networks and evaluators say what they know under their own names, and you choose whose word you rely on.",
   },
   {
     q: "Is this a credit score for good causes?",
@@ -25,6 +21,10 @@ export const fundersFaq: FaqItem[] = [
   {
     q: "Isn't this one more platform to feed?",
     a: "It is the opposite. A project keeps one record that many funders can read, instead of filling in the same form for each of them. You keep your own grant-making tools and process.",
+  },
+  {
+    q: "Is this crypto?",
+    a: "No. Hypercerts was previously built on blockchain technology, but it isn't needed anymore. Records live on AT Protocol, an open network with more than 40 million users, and their authors can correct or delete them.",
   },
   {
     q: "Who else is here?",

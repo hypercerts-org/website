@@ -13,7 +13,6 @@ Hypercerts is the protocol. Certified is the infrastructure that helps run it.
 - Hypercerts: shared record formats (lexicons under `org.hypercerts.*`) for the work itself, evidence, measurements, evaluations and funding receipts, plus usage guidance. Any app can read and write them. No blockchain, tokens or wallets are needed.
 - Certified: accounts and services run by the Foundation (`app.certified.*`, https://certified.app). People and organizations sign in with an email and a one-time code and get a full AT Protocol account that works across platforms. Organization accounts can have several members with different roles. Badges and endorsements live here too.
 - "Certified" is the name of these accounts and services, not a certification scheme.
-- Nobody needs Certified to use Hypercerts. Platforms can bring their own accounts and host their own data.
 
 Both are built on AT Protocol, the open protocol behind Bluesky, used by more than 40 million people. Records live in repositories their authors control, signed and attributable, and readable by any compatible app.
 

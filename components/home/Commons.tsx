@@ -1,7 +1,5 @@
-import { Button } from "@/components/ui/Button";
 import { Label } from "@/components/ui/Section";
 import { GradientField } from "@/components/visual/GradientField";
-import { links } from "@/lib/site";
 
 const sources = [
   "Directories and maps",
@@ -99,7 +97,7 @@ function ProfileOrbit() {
       >
         <span>
           <span className="block text-[1.02rem] tracking-[-0.02em]">One profile</span>
-          <span className="t-mono mt-0.5 block text-[0.7rem] text-mist">owned by the org</span>
+          <span className="t-mono mt-0.5 block text-[0.7rem] text-mist">owned by the organization</span>
         </span>
       </div>
     </div>
@@ -120,7 +118,7 @@ function ProfileStack() {
       <div className="mx-auto my-3 h-8 w-px bg-[repeating-linear-gradient(to_bottom,#0c7a5e_0_3px,transparent_3px_8px)] opacity-60" />
       <div className="mx-auto w-fit rounded-[16px] bg-ink px-5 py-3 text-center text-white shadow-[0_0_60px_10px_rgba(217,242,107,0.45)]">
         <p className="text-[1rem] tracking-[-0.02em]">One profile</p>
-        <p className="t-mono text-[0.68rem] text-mist">owned by the org</p>
+        <p className="t-mono text-[0.68rem] text-mist">owned by the organization</p>
       </div>
     </div>
   );
@@ -188,11 +186,6 @@ export function Commons() {
               An organization keeps one profile. Each network adds what it knows under its own name.
               Nobody gives up their database, and nobody owns the whole.
             </p>
-            <div className="mt-6">
-              <Button href={links.shareDataPost} variant="light" size="sm" arrow>
-                Read the announcement
-              </Button>
-            </div>
           </div>
         </div>
       </div>
