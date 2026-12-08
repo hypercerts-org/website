@@ -4,6 +4,7 @@ import { Geist_Mono, Instrument_Sans } from "next/font/google";
 import { RevealRoot } from "@/components/motion/RevealRoot";
 import { Footer } from "@/components/site/Footer";
 import { Header, HeaderBar } from "@/components/site/Header";
+import { serializeJsonLd } from "@/lib/jsonLd";
 import { sharedOpenGraph, sharedTwitter } from "@/lib/metadata";
 import { links, siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -103,7 +104,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(orgJsonLd) }}
         />
       </head>
       <body className="min-h-svh">

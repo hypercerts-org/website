@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Essay } from "@/components/vision/Essay";
 import { VisionAside } from "@/components/vision/VisionAside";
 import { VisionClosing } from "@/components/vision/VisionClosing";
+import { serializeJsonLd } from "@/lib/jsonLd";
 import { pageOpenGraph } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
 
@@ -44,7 +45,7 @@ const jsonLd = {
 export default function VisionPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <div className="frame mt-[var(--gutter)]">
         <div className="grid items-start gap-[var(--gutter)] lg:grid-cols-12">
           <article id="vision-essay" className="panel panel-pad pb-[calc(var(--pad)*1.5)] lg:col-span-7">
