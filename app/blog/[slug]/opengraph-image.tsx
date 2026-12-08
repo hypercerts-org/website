@@ -1,14 +1,14 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import sharp from "sharp";
+import { SEAL_INNER, SEAL_MID, SEAL_OUTER } from "@/components/brand/seal-paths";
+import { formatDate } from "@/components/home/Latest";
 import { fetchBlogPost, fetchBlogPosts } from "@/lib/blog";
 import { ogImage } from "@/lib/metadata";
 
-/* The link preview card for a blog post: its cover image if it has one,
-   otherwise its title in the style of scripts/landing-social-card.html.
-   Always a JPEG served from hypercerts.org: covers can be WebP, which some
-   messengers won't show, and a PNG of a photo is too big for WhatsApp. */
+/* The link preview card for a blog post: its title on the canopy field,
+   with the mark and the seal, in the site's own type. Served as a JPEG:
+   a PNG of a gradient is around 500 KB, too big for some messengers. */
 
 export const size = { width: ogImage.width, height: ogImage.height };
 export const contentType = "image/jpeg";
@@ -16,45 +16,38 @@ export const alt = "Hypercerts blog";
 
 export async function generateStaticParams() {
   const posts = await fetchBlogPosts();
+  if (!posts.length) return [{ slug: "__placeholder__" }];
   return posts.map((post) => ({ slug: post.slug }));
 }
 
-const accent = "#af2901";
-/* Covers are around 100 KB; anything far bigger isn't worth decoding. */
-const maxCoverBytes = 10_000_000;
+/* The canopy field from components/visual/GradientField, as CSS. */
+const CANOPY = [
+  // darken the lower half so the title reads at every width
+  "linear-gradient(0deg, rgba(8,40,31,0.7) 0%, rgba(8,40,31,0.35) 40%, rgba(8,40,31,0) 70%)",
+  "radial-gradient(90% 120% at 0% 100%, #0b3b2e 0%, rgba(11,59,46,0.85) 35%, rgba(11,59,46,0) 70%)",
+  "radial-gradient(70% 90% at 100% 0%, #e9f7a0 0%, rgba(233,247,160,0.6) 30%, rgba(233,247,160,0) 65%)",
+  "radial-gradient(60% 80% at 75% 70%, rgba(143,209,107,0.9) 0%, rgba(143,209,107,0) 70%)",
+  "linear-gradient(135deg, #145c47 0%, #1e9a7a 55%, #6cbf5a 100%)",
+].join(", ");
 
-function toJpeg(image: ArrayBuffer) {
-  return sharp(Buffer.from(image), { limitInputPixels: 40_000_000 })
-    .resize(size.width, size.height, { fit: "cover" })
-    .jpeg({ quality: 90 })
-    .toBuffer();
+function svgUri(svg: string) {
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 
-async function coverCard(url: string) {
-  try {
-    const res = await fetch(url, { cache: "force-cache" });
-    if (!res.ok) return null;
-    const bytes = Number(res.headers.get("content-length"));
-    if (!bytes || bytes > maxCoverBytes) {
-      throw new Error(`Cover is ${bytes || "of unknown size"} bytes`);
-    }
-    return await toJpeg(await res.arrayBuffer());
-  } catch (err) {
-    console.error("Failed to load blog cover for the preview card:", err);
-    return null;
-  }
-}
+const markSvg = svgUri(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 340"><rect width="340" height="340" rx="36.58" fill="#ffffff"/><path d="${SEAL_OUTER}" fill="#0b3b2e"/><path d="${SEAL_MID}" fill="#ffffff"/><path d="${SEAL_INNER}" fill="#0b3b2e"/></svg>`,
+);
 
-function svgUri(file: Buffer) {
-  return `data:image/svg+xml;base64,${file.toString("base64")}`;
-}
+const sealSvg = svgUri(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 30 280 280"><path d="${SEAL_OUTER} ${SEAL_MID}" fill="#ffffff" fill-rule="evenodd"/><path d="${SEAL_INNER}" fill="#ffffff"/></svg>`,
+);
 
-/* Instrument Serif is narrow, so roughly 30 characters fit a line at 80px.
-   Past about four lines at 56px the title would overflow the card. */
+/* Roughly 26 characters fit a line at 76px in a 900px column. Past about
+   four lines at 56px the title would run off the card. */
 function titleSize(title: string) {
-  if (title.length <= 40) return 80;
-  if (title.length <= 80) return 68;
-  return 56;
+  if (title.length <= 40) return 76;
+  if (title.length <= 80) return 64;
+  return 54;
 }
 
 function shorten(title: string, max = 140) {
@@ -63,15 +56,17 @@ function shorten(title: string, max = 140) {
   return `${title.slice(0, cut > 0 ? cut : max)}…`;
 }
 
-async function titleCard(fullTitle: string) {
+export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = await fetchBlogPost(slug);
+  if (!post) return new Response("Not found", { status: 404 });
+
   /* Bundled with the function by outputFileTracingIncludes in next.config.ts. */
-  const [serif, sans, ornament, logo] = await Promise.all([
-    readFile(join(process.cwd(), "assets/fonts/InstrumentSerif-Regular.ttf")),
-    readFile(join(process.cwd(), "assets/fonts/HankenGrotesk-Regular.ttf")),
-    readFile(join(process.cwd(), "public/img/guilloche_02_top.svg")),
-    readFile(join(process.cwd(), "public/img/hypercerts_logo_horizontal.svg")),
+  const [sans, mono] = await Promise.all([
+    readFile(join(process.cwd(), "assets/fonts/InstrumentSans-Regular.ttf")),
+    readFile(join(process.cwd(), "assets/fonts/GeistMono-Regular.ttf")),
   ]);
-  const title = shorten(fullTitle);
+  const title = shorten(post.title);
 
   const card = new ImageResponse(
     (
@@ -82,66 +77,87 @@ async function titleCard(fullTitle: string) {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: 80,
-          background: "#fff",
-          textAlign: "center",
+          justifyContent: "space-between",
+          padding: "64px 72px",
+          backgroundColor: "#1e9a7a",
+          backgroundImage: CANOPY,
+          color: "#ffffff",
         }}
       >
         <img
-          src={svgUri(ornament)}
+          src={sealSvg}
           alt=""
-          width={1500}
-          height={1000}
-          style={{ position: "absolute", left: -150, top: 0, opacity: 0.15 }}
+          width={620}
+          height={620}
+          style={{ position: "absolute", right: -150, top: -40, opacity: 0.12 }}
         />
-        <div
-          style={{
-            fontFamily: "Hanken Grotesk",
-            fontSize: 18,
-            letterSpacing: "0.2em",
-            textTransform: "uppercase",
-            color: accent,
-            marginBottom: 28,
-          }}
-        >
-          Hypercerts blog
+
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <img src={markSvg} alt="" width={44} height={44} />
+            <div style={{ fontFamily: "Instrument Sans", fontSize: 34, letterSpacing: "-0.03em" }}>
+              Hypercerts
+            </div>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              fontFamily: "Geist Mono",
+              fontSize: 18,
+              letterSpacing: "0.04em",
+              textTransform: "uppercase",
+              color: "rgba(11,59,46,0.85)",
+              padding: "10px 18px",
+              borderRadius: 999,
+              background: "rgba(255,255,255,0.72)",
+            }}
+          >
+            Blog
+          </div>
         </div>
-        <div
-          style={{
-            fontFamily: "Instrument Serif",
-            fontSize: titleSize(title),
-            lineHeight: 1.05,
-            letterSpacing: "-0.02em",
-            color: "#000",
-            maxWidth: 1000,
-          }}
-        >
-          {title}
+
+        <div style={{ display: "flex", flexDirection: "column", maxWidth: 920 }}>
+          <div
+            style={{
+              display: "flex",
+              fontFamily: "Geist Mono",
+              fontSize: 19,
+              letterSpacing: "0.04em",
+              textTransform: "uppercase",
+              color: "rgba(255,255,255,0.78)",
+              marginBottom: 22,
+            }}
+          >
+            {formatDate(post.pubDate)} / Hypercerts Foundation
+          </div>
+          <div
+            style={{
+              fontFamily: "Instrument Sans",
+              fontSize: titleSize(title),
+              lineHeight: 1.04,
+              letterSpacing: "-0.035em",
+              textWrap: "balance",
+            }}
+          >
+            {title}
+          </div>
         </div>
-        <img src={svgUri(logo)} alt="" width={180} height={32} style={{ marginTop: 48 }} />
       </div>
     ),
     {
       ...size,
       fonts: [
-        { name: "Instrument Serif", data: serif, style: "normal", weight: 400 },
-        { name: "Hanken Grotesk", data: sans, style: "normal", weight: 400 },
+        { name: "Instrument Sans", data: sans, style: "normal", weight: 400 },
+        { name: "Geist Mono", data: mono, style: "normal", weight: 400 },
       ],
     },
   );
-  return toJpeg(await card.arrayBuffer());
-}
 
-export default async function Image({ params }: { params: { slug: string } }) {
-  const post = await fetchBlogPost(params.slug);
-  if (!post) return new Response("Not found", { status: 404 });
-
-  const card =
-    (post.image && (await coverCard(post.image))) || (await titleCard(post.title));
-
-  return new Response(new Uint8Array(card), {
+  const { default: sharp } = await import("sharp");
+  const jpeg = await sharp(Buffer.from(await card.arrayBuffer()))
+    .jpeg({ quality: 88, mozjpeg: true })
+    .toBuffer();
+  return new Response(new Uint8Array(jpeg), {
     headers: { "Content-Type": contentType },
   });
 }

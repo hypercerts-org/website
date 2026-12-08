@@ -1,65 +1,56 @@
 import type { Metadata } from "next";
+import { Closing } from "@/components/home/Closing";
+import { Commons } from "@/components/home/Commons";
+import { Direction } from "@/components/home/Direction";
+import { Hero } from "@/components/home/Hero";
+import { Latest } from "@/components/home/Latest";
+import { Layers } from "@/components/home/Layers";
+import { Problem } from "@/components/home/Problem";
+import { Proof } from "@/components/home/Proof";
+import { Records } from "@/components/home/Records";
+import { Router } from "@/components/home/Router";
+import { WhyNow } from "@/components/home/WhyNow";
 import { blogFeed } from "@/lib/metadata";
-import Ecosystem from "@/components/Ecosystem";
-import FundingModels from "@/components/FundingModels";
-import GetInvolved from "@/components/GetInvolved";
-import HeroSection from "@/components/HeroSection";
-import KnowledgeBridge from "@/components/KnowledgeBridge";
-import MediaSection from "@/components/MediaSection";
-import MissionStatement from "@/components/MissionStatement";
-import PartnerLogos from "@/components/PartnerLogos";
-import ResourceAllocation from "@/components/ResourceAllocation";
-import TrustOverTime from "@/components/TrustOverTime";
-import UseCases from "@/components/UseCases";
-import WhatIsHypercert from "@/components/WhatIsHypercert";
-import ForBuilders from "@/components/ForBuilders";
-import WhyNow from "@/components/WhyNow";
+import { siteUrl } from "@/lib/site";
 
-/* Set here rather than in the root layout, which every page would inherit. */
 export const metadata: Metadata = {
-  alternates: { canonical: "https://hypercerts.org", types: blogFeed },
+  alternates: { canonical: siteUrl, types: blogFeed },
 };
 
-const structuredData = {
+const pageJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "@id": "https://hypercerts.org/#webpage",
-  url: "https://hypercerts.org",
-  name: "Hypercerts | Open infrastructure for funding ecosystems",
+  "@id": `${siteUrl}/#webpage`,
+  url: siteUrl,
+  name: "Hypercerts | Open infrastructure for funding valuable work",
   description:
-    "Hypercerts is an open protocol to connect projects with those who review them, vouch for them, and back them, creating the trust it takes to fund what matters. Funders build on what others already know.",
-  isPartOf: { "@id": "https://hypercerts.org/#website" },
+    "Hypercerts is an open protocol for funding valuable work. Projects, evaluators, networks and funders can publish records that any app can read, so trust can build up instead of starting over.",
+  isPartOf: { "@id": `${siteUrl}/#website` },
   about: {
     "@type": "DefinedTerm",
     name: "Hypercerts Protocol",
     description:
-      "A shared language for projects, networks, evaluators, and funders to publish information that participating applications can understand and use. Built on AT Protocol.",
+      "Shared record formats and usage guidance for activities, evidence, measurements, evaluations and funding receipts, built on AT Protocol. Certified provides the accounts and infrastructure that help run it.",
     url: "https://docs.hypercerts.org",
   },
-  publisher: { "@id": "https://hypercerts.org/#organization" },
+  publisher: { "@id": `${siteUrl}/#organization` },
 };
 
 export default function Home() {
   return (
-    <main id="main-content" tabIndex={-1} className="outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
-      <HeroSection />
-      <PartnerLogos />
-      <ResourceAllocation />
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd) }} />
+      <Hero />
+      <Router />
+      <Problem />
       <WhyNow />
-      <KnowledgeBridge />
-      <TrustOverTime />
-      <WhatIsHypercert />
-      <UseCases />
-      <FundingModels />
-      <ForBuilders />
-      <MissionStatement />
-      <Ecosystem />
-      <MediaSection />
-      <GetInvolved />
-    </main>
+      <Records />
+      <Proof />
+      <Layers />
+      <Commons />
+      <Direction />
+      <Latest />
+      <Closing />
+    </>
   );
 }

@@ -1,0 +1,62 @@
+<!doctype html>
+<!--
+  The default link preview card (1200x630). Render with:
+    node scripts/render-social-card.mjs
+  Then give the PNG a new dated filename and point lib/metadata.ts at it.
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Instrument Sans"; src: url("../assets/fonts/InstrumentSans-Regular.ttf"); }
+  @font-face { font-family: "Geist Mono"; src: url("../assets/fonts/GeistMono-Regular.ttf"); }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; background: #f1f0eb; padding: 14px; font-family: "Instrument Sans"; }
+  .card {
+    position: relative; width: 100%; height: 100%; border-radius: 26px; overflow: hidden; color: #fff;
+    background:
+      radial-gradient(120% 90% at 8% 105%, #062a20 0%, transparent 60%),
+      radial-gradient(70% 70% at 95% -5%, #d9f26b 0%, transparent 60%),
+      radial-gradient(70% 80% at 70% 55%, #2f9d70 0%, transparent 70%),
+      #0e6a50;
+  }
+  .card::after {
+    content: ""; position: absolute; inset: 0; opacity: .16; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  .scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4,26,19,.55), rgba(4,26,19,.1) 60%, transparent); }
+  .logo { position: absolute; left: 56px; top: 50px; height: 34px; }
+  .title { position: absolute; left: 56px; bottom: 96px; font-size: 72px; line-height: 1; letter-spacing: -0.04em; }
+  .title span { color: #c9ef8a; }
+  .url { position: absolute; left: 56px; bottom: 48px; font: 17px "Geist Mono"; letter-spacing: .04em; color: rgba(255,255,255,.75); text-transform: uppercase; }
+  .rec { position: absolute; background: rgba(255,255,255,.9); color: #121211; border-radius: 18px; padding: 20px 22px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.5); }
+  .nsid { font: 14px "Geist Mono"; color: #5f5e59; display: flex; align-items: center; gap: 9px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .by { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(18,18,17,.08); font: 13px "Geist Mono"; color: #8d8c86; }
+  .a { right: 60px; top: 182px; width: 400px; }
+  .a h3 { font-weight: 400; font-size: 27px; letter-spacing: -0.02em; margin-top: 14px; }
+  .a p { font-size: 16px; line-height: 1.4; color: #5f5e59; margin-top: 6px; }
+  .b { right: 360px; top: 52px; width: 320px; padding: 16px 18px; }
+  .b .v { font-size: 30px; letter-spacing: -0.03em; margin-top: 10px; }
+  .b .s { font-size: 14px; color: #5f5e59; }
+  .c { right: 96px; bottom: 56px; width: 352px; padding: 16px 18px; }
+  .c p { font-size: 16px; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="scrim"></div>
+    <img class="logo" src="../public/brand/hypercerts/logo-horizontal-inverted.svg" alt="" />
+    <div class="rec b"><div class="nsid"><i class="dot" style="background:#e4572e"></i>org.hypercerts.funding.receipt</div><div class="v">$4,200</div><div class="s">from 128 supporters, matched</div></div>
+    <div class="rec a">
+      <div class="nsid"><i class="dot" style="background:#1e9a7a"></i>org.hypercerts.claim.activity</div>
+      <h3>Riverbank food forest</h3>
+      <p>Native fruit and shade trees along 3 km of river edge, with 60 farming households.</p>
+      <div class="by">@riverbank.example</div>
+    </div>
+    <div class="rec c"><div class="nsid"><i class="dot" style="background:#f49a5b"></i>org.hypercerts.context.evaluation</div><p>Site visit: 38 ha planted, 81% survival.</p></div>
+    <div class="title">Open infrastructure<br />for funding<br /><span>valuable work</span></div>
+    <div class="url">hypercerts.org</div>
+  </div>
+</body>
+</html>

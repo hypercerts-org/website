@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 
-/* The link preview card. Source: scripts/landing-social-card.html.
+/* The link preview card. Source: scripts/social-card.html, rendered with
+   scripts/render-social-card.mjs.
    Give a new card a new filename so messenger caches pick it up, and add
    the old one to retiredOgImages. */
 export const ogImage = {
-  url: "/img/hypercerts-opengraph-2026-11-10.png",
+  url: "/img/hypercerts-opengraph-2026-12-03.jpg",
   width: 1200,
   height: 630,
-  alt: "Hypercerts | Open infrastructure for funding ecosystems",
+  alt: "Hypercerts: open infrastructure for funding valuable work",
 };
 
 /* Earlier cards. Apps like Slack, Discord, and X can fetch a preview image
@@ -19,6 +20,7 @@ export const retiredOgImages = [
   "/img/hypercerts-opengraph-sep-2026.png",
   "/img/hypercerts-opengraph-oct-2026.png",
   "/img/hypercerts-opengraph-2026-10-30.png",
+  "/img/hypercerts-opengraph-2026-11-10.png",
 ];
 
 /* A page that sets its own openGraph or twitter replaces the root one

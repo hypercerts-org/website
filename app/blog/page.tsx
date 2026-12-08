@@ -1,9 +1,14 @@
-import Image from "next/image";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { fetchBlogPosts } from "@/lib/blog";
+import { PostCover } from "@/components/blog/PostCover";
+import { formatDate } from "@/components/home/Latest";
+import { ArrowRight, Button } from "@/components/ui/Button";
+import { Label } from "@/components/ui/Section";
+import { fetchBlogPosts, type BlogPost } from "@/lib/blog";
 import { blogDescription, blogFeed, sharedOpenGraph } from "@/lib/metadata";
+import { links } from "@/lib/site";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Blog",
   description: blogDescription,
   alternates: { canonical: "/blog", types: blogFeed },
@@ -15,147 +20,201 @@ export const metadata = {
   },
 };
 
+/* Earlier posts, grouped by the year they were published. */
+function byYear(posts: BlogPost[]) {
+  const groups = new Map<string, BlogPost[]>();
+  for (const p of posts) {
+    const y = String(new Date(p.pubDate).getUTCFullYear());
+    groups.set(y, [...(groups.get(y) ?? []), p]);
+  }
+  return [...groups.entries()];
+}
+
 export default async function BlogPage() {
   const posts = await fetchBlogPosts();
-  const [latestPost, ...earlierPosts] = posts;
-
-  const formatDate = (date: string) =>
-    new Date(date).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
+  const [latest, ...earlier] = posts;
 
   return (
-    <main id="main-content" tabIndex={-1} className="bg-white py-24 md:py-32 outline-none">
+    <>
       <p className="sr-only">
-        The Hypercerts blog publishes updates on protocol development, ecosystem
-        highlights, and perspectives on impact funding from the Hypercerts
-        Foundation and contributors across climate, open-source, research, and
-        community domains.
+        The Hypercerts blog publishes updates on protocol development, ecosystem highlights, and
+        perspectives on funding valuable work from the Hypercerts Foundation.
       </p>
-      <div className="landing-container">
-        {/* Header */}
-        <p className="font-body text-body-sm uppercase tracking-[0.2em] text-brand-accent mb-4">
-          Blog
-        </p>
-        <h1 className="font-display text-[36px] sm:text-[48px] md:text-display-2 leading-[1] tracking-[-0.02em] text-brand-black max-w-3xl">
-          Updates from the{" "}
-          <span className="italic text-brand-accent">Hypercerts Foundation</span>
-        </h1>
-        <p className="font-body text-body-lg text-ui-grey-dark leading-relaxed max-w-2xl mt-8 mb-12">
-          News and highlights from across the
-          growing ecosystem.
-        </p>
 
-        {/* Posts */}
-        {posts.length === 0 ? (
-          <p className="font-body text-body-lg text-ui-grey-dark">
-            No posts available right now. Visit{" "}
-            <a
-              href="https://hypercerts.leaflet.pub"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-brand-black underline"
-            >
-              hypercerts.leaflet.pub
-            </a>{" "}
-            directly.
-          </p>
-        ) : (
-          <>
-            {/* Text beside the cover image on wider screens, so the title and
-                image are both visible; on phones the image sits on top. */}
+      {/* Masthead */}
+      <section className="frame mt-[var(--gutter)]" aria-labelledby="blog-title">
+        <div className="panel panel-pad">
+          <Label index="00" className="rise">
+            Blog
+          </Label>
+          <div className="mt-14 grid gap-10 md:mt-20 lg:grid-cols-12 lg:items-end">
+            <h1 id="blog-title" className="t-display rise lg:col-span-8">
+              Updates from the Hypercerts Foundation
+            </h1>
+            <div className="rise lg:col-span-4" style={{ ["--d" as string]: "100ms" }}>
+              <p className="t-lead text-ink-2">
+                Protocol development, the infrastructure around it, and the people already funding
+                work with it.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                <Button href={links.leaflet} external size="sm">
+                  Subscribe on Leaflet
+                </Button>
+                <a
+                  href="/blog/rss.xml"
+                  className="inline-flex h-9 items-center gap-2 rounded-full bg-tone px-4 text-[0.92rem] text-ink transition-colors hover:bg-tone-2"
+                >
+                  <RssIcon className="size-3.5" />
+                  RSS feed
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {!latest ? (
+        <section className="frame mt-[var(--gutter)]">
+          <div className="panel panel-pad">
+            <p className="t-statement max-w-[34ch]">
+              No posts to show right now.{" "}
+              <span className="tone-2">
+                Read them on{" "}
+                <a
+                  href={links.leaflet}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-ink underline decoration-ink/25 underline-offset-[5px] hover:decoration-ink"
+                >
+                  hypercerts.leaflet.pub
+                </a>{" "}
+                instead.
+              </span>
+            </p>
+          </div>
+        </section>
+      ) : (
+        <>
+          {/* The latest post, as a feature */}
+          <section className="frame mt-[var(--gutter)]" aria-label="Latest post">
             <Link
-              href={`/blog/${latestPost.slug}`}
-              className={`group focus-visible:outline-offset-4 ${latestPost.image ? "grid items-center gap-8 md:grid-cols-[5fr_6fr] md:gap-12 lg:gap-16" : "block max-w-3xl"}`}
+              href={`/blog/${latest.slug}`}
+              className="panel group grid gap-[var(--gutter)] bg-panel lg:grid-cols-12"
             >
-              {latestPost.image && (
-                <div className="relative aspect-[3/2] overflow-hidden rounded-brand bg-ui-bg md:order-last">
-                  <Image
-                    src={latestPost.image}
-                    alt=""
-                    fill
-                    priority
-                    sizes="(max-width: 768px) 100vw, 520px"
-                    className="object-cover transition duration-500 group-hover:scale-[1.01]"
-                  />
-                </div>
-              )}
-              <div>
-                <p className="mb-4 font-body text-body-sm uppercase tracking-[0.2em] text-brand-accent">
-                  Latest post
-                  <span aria-hidden="true" className="mx-2 text-ui-grey-dark">
-                    ·
+              <div className="panel-pad flex flex-col lg:col-span-6 lg:min-h-[520px]">
+                <p className="t-label reveal flex items-center gap-2 text-ink-2">
+                  <span className="size-1.5 rounded-full bg-accent" aria-hidden />
+                  Latest
+                  <span className="text-ink-3" aria-hidden>
+                    /
                   </span>
-                  <time className="text-ui-grey-dark">
-                    {formatDate(latestPost.pubDate)}
+                  <time dateTime={latest.pubDate} className="text-ink-3">
+                    {formatDate(latest.pubDate)}
                   </time>
                 </p>
-                <h2 className="text-balance font-display text-[32px] leading-[1.08] tracking-[-0.02em] text-brand-black sm:text-[40px] lg:text-[44px]">
-                  {latestPost.title}
-                </h2>
-                <p className="mt-4 line-clamp-3 font-body text-body-lg leading-relaxed text-ui-grey-dark">
-                  {latestPost.description}
-                </p>
-                <span className="mt-5 inline-block font-body text-body-sm font-medium text-brand-black underline decoration-brand-accent/40 underline-offset-4">
-                  Read the post
-                </span>
+                <div className="mt-8 lg:mt-auto">
+                  <h2 className="t-title reveal max-w-[20ch] decoration-1 underline-offset-[6px] group-hover:underline">
+                    {latest.title}
+                  </h2>
+                  <p className="t-lead reveal mt-6 line-clamp-4 max-w-[52ch] text-ink-2">
+                    {latest.description}
+                  </p>
+                  <span className="reveal mt-8 inline-flex items-center gap-2 text-[1rem] text-ink">
+                    Read the post
+                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+              </div>
+              <div className="relative order-first m-[var(--gutter)] mb-0 aspect-[3/2] overflow-hidden rounded-[16px] bg-tone lg:order-none lg:mb-[calc(var(--gutter)*1.5)] lg:col-span-6 lg:m-[calc(var(--gutter)*1.5)] lg:ml-0 lg:aspect-auto">
+                <PostCover
+                  post={latest}
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="transition-transform duration-[1.2s] ease-[var(--ease-soft)] group-hover:scale-[1.02]"
+                />
               </div>
             </Link>
+          </section>
 
-            {earlierPosts.length > 0 && (
-              <section className="mt-20" aria-labelledby="earlier-posts-heading">
-                <h2
-                  id="earlier-posts-heading"
-                  className="mb-3 font-body text-body-sm uppercase tracking-[0.2em] text-ui-grey-dark"
-                >
+          {/* Everything before it, as an index */}
+          {earlier.length > 0 && (
+            <section className="frame mt-[var(--gutter)]" aria-labelledby="earlier-title">
+              <div className="panel panel-pad">
+                <h2 id="earlier-title" className="t-label reveal text-ink-2">
                   Earlier posts
                 </h2>
-                <div className="space-y-0">
-                  {earlierPosts.map((post) => (
-                    <Link
-                      key={post.slug}
-                      href={`/blog/${post.slug}`}
-                      className="group block border-t border-ui-separator py-10 first:border-t first:border-brand-accent/40"
-                    >
-                      <div className="grid items-start gap-6 md:grid-cols-[1fr_auto] md:gap-12">
-                        <div>
-                          <h3 className="font-display text-heading-4 text-brand-black group-hover:underline mb-3">
-                            {post.title}
-                          </h3>
-                          <p className="font-body text-body-lg text-ui-grey-dark leading-relaxed">
-                            {post.description}
-                          </p>
-                        </div>
-                        <time className="font-body text-body-sm text-ui-grey-dark whitespace-nowrap md:pt-1">
-                          {formatDate(post.pubDate)}
-                        </time>
-                      </div>
-                    </Link>
+                <div className="mt-10 md:mt-14">
+                  {byYear(earlier).map(([year, list]) => (
+                    <div key={year} className="mb-8 last:mb-0">
+                      <p className="t-num reveal border-b border-line pb-4 text-[1.05rem] tracking-[-0.01em] text-ink-3">
+                        {year}
+                      </p>
+                      <ul data-stagger>
+                        {list.map((p) => (
+                          <li key={p.slug} className="reveal border-b border-line last:border-b-0">
+                            <Link
+                              href={`/blog/${p.slug}`}
+                              className="group grid gap-3 py-7 md:grid-cols-12 md:gap-8 md:py-8"
+                            >
+                              <time
+                                dateTime={p.pubDate}
+                                className="t-mono pt-1.5 text-[0.78rem] text-ink-3 md:col-span-2"
+                              >
+                                {formatDate(p.pubDate)}
+                              </time>
+                              <div className="md:col-span-9">
+                                <h3 className="max-w-[40ch] text-[clamp(1.25rem,1.9vw,1.6rem)] leading-[1.18] tracking-[-0.022em] text-balance decoration-1 underline-offset-[5px] group-hover:underline">
+                                  {p.title}
+                                </h3>
+                                <p className="mt-3 line-clamp-2 max-w-[72ch] text-[0.98rem] leading-relaxed text-ink-2">
+                                  {p.description}
+                                </p>
+                              </div>
+                              <span className="hidden justify-end pt-2 md:col-span-1 md:flex" aria-hidden>
+                                <span className="grid size-9 place-items-center rounded-full bg-tone transition-colors duration-300 group-hover:bg-ink group-hover:text-white">
+                                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                                </span>
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   ))}
                 </div>
-              </section>
-            )}
-          </>
-        )}
+              </div>
+            </section>
+          )}
+        </>
+      )}
 
-        {/* Footer link */}
-        <div className="mt-16 border-t border-ui-separator pt-8">
-          <p className="font-body text-body-lg text-ui-grey italic leading-relaxed">
-            Subscribe on{" "}
-            <a
-              href="https://hypercerts.leaflet.pub"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-brand-black not-italic font-medium hover:underline"
-            >
-              Leaflet
-            </a>{" "}
-            for new posts.
+      {/* Subscribe */}
+      <section className="frame mt-[var(--gutter)]" aria-label="Subscribe">
+        <div className="panel flex flex-col gap-6 bg-tone px-[var(--pad)] py-10 md:flex-row md:items-center md:justify-between">
+          <p className="t-statement max-w-[36ch]">
+            New posts land on Leaflet first.{" "}
+            <span className="tone-2">Subscribe there, or follow the feed in any reader.</span>
           </p>
+          <div className="flex flex-wrap gap-2">
+            <Button href={links.leaflet} external>
+              Subscribe on Leaflet
+            </Button>
+            <Button href={links.bluesky} external variant="light">
+              Follow on Bluesky
+            </Button>
+          </div>
         </div>
-      </div>
-    </main>
+      </section>
+    </>
+  );
+}
+
+function RssIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} aria-hidden fill="currentColor">
+      <circle cx="3.5" cy="12.5" r="1.5" />
+      <path d="M2 7.2v1.9a4.9 4.9 0 0 1 4.9 4.9h1.9A6.8 6.8 0 0 0 2 7.2Z" />
+      <path d="M2 3.4v1.9A8.7 8.7 0 0 1 10.7 14h1.9A10.6 10.6 0 0 0 2 3.4Z" />
+    </svg>
   );
 }

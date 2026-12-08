@@ -1,0 +1,179 @@
+/* Motion for the /lab/infrastructure sketches. CSS only, no JavaScript. */
+
+/* A short bright dash that runs along a path drawn with pathLength="100". */
+.comet {
+  stroke-dasharray: 6 94;
+  stroke-dashoffset: 100;
+  animation: lab-flow 3.4s linear infinite;
+}
+
+@keyframes lab-flow {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The relay's heartbeat: a ring that swells and fades. */
+.pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lab-pulse 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes lab-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comet {
+    display: none;
+  }
+  .pulse {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* D2: one pulse that travels the whole loop. The write half runs first
+   (36% of the cycle), then the read half, so it reads as one journey. */
+.loopWrite {
+  stroke-dasharray: 3 97;
+  stroke-dashoffset: 100;
+  animation: lab-loop-write 7.2s linear infinite;
+}
+
+.loopRead {
+  stroke-dasharray: 2.4 97.6;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  animation: lab-loop-read 7.2s linear infinite;
+}
+
+@keyframes lab-loop-write {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  36% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  36.5%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes lab-loop-read {
+  0%,
+  35.9% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  36% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  99.5% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* D3: blood moving through a vessel. Down for writes, up for reads. */
+.vesselDown,
+.vesselUp {
+  background-size: 100% 44px;
+  animation: lab-vessel 1.6s linear infinite;
+}
+
+.vesselUp {
+  animation-direction: reverse;
+}
+
+@keyframes lab-vessel {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loopWrite,
+  .loopRead {
+    display: none;
+  }
+  .vesselDown,
+  .vesselUp {
+    animation: none;
+  }
+}
+
+/* D2a: the relay to Jetstream stretch beats, two quick beats and a rest. */
+.beat {
+  animation: lab-beat 1.8s ease-in-out infinite;
+}
+
+@keyframes lab-beat {
+  0%,
+  45%,
+  100% {
+    stroke-opacity: 0.35;
+    stroke-width: 4px;
+  }
+  10% {
+    stroke-opacity: 1;
+    stroke-width: 9px;
+  }
+  20% {
+    stroke-opacity: 0.5;
+    stroke-width: 5px;
+  }
+  30% {
+    stroke-opacity: 0.95;
+    stroke-width: 8px;
+  }
+}
+
+.beatGlow {
+  opacity: 0.22;
+  animation: lab-beat-glow 1.8s ease-in-out infinite;
+}
+
+@keyframes lab-beat-glow {
+  0%,
+  45%,
+  100% {
+    opacity: 0.16;
+  }
+  10% {
+    opacity: 0.42;
+  }
+  20% {
+    opacity: 0.22;
+  }
+  30% {
+    opacity: 0.36;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beat,
+  .beatGlow {
+    animation: none;
+  }
+}

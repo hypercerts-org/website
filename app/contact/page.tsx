@@ -1,63 +1,44 @@
-import ContactForm from "../../components/ContactForm";
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { ContactForm } from "@/components/contact/ContactForm";
+import { ArrowUpRight } from "@/components/ui/Button";
+import { Label } from "@/components/ui/Section";
+import { GradientField } from "@/components/visual/GradientField";
 import { sharedOpenGraph } from "@/lib/metadata";
+import { links, siteUrl } from "@/lib/site";
 
-export const metadata = {
+const description =
+  "Get in touch with the Hypercerts Foundation, whether you fund valuable work, run a platform or network, or build on the protocol.";
+
+export const metadata: Metadata = {
   title: "Contact",
-  description:
-    "Get in touch with the Hypercerts Foundation, whether you're a builder, funder, evaluator, or researcher.",
+  description,
   alternates: { canonical: "/contact" },
   openGraph: {
     ...sharedOpenGraph,
     title: "Contact | Hypercerts",
-    description:
-      "Get in touch with the Hypercerts Foundation, whether you're a builder, funder, evaluator, or researcher.",
+    description,
     url: "/contact",
   },
 };
 
-const contactSections = [
-  {
-    title: "Stay informed",
-    description:
-      "Join the community for updates and follow technical progress.",
-    links: [
-      {
-        label: "Telegram group",
-        href: "https://t.me/+o4wPsJ7yEZYzNGFk",
-      },
-      {
-        label: "GitHub",
-        href: "https://github.com/hypercerts-org",
-      },
-    ],
-  },
-  {
-    title: "Get support",
-    description: "Need help? Post a question in our community channels.",
-    links: [
-      {
-        label: "Telegram",
-        href: "https://t.me/+o4wPsJ7yEZYzNGFk",
-      },
-    ],
-  },
-];
+const ext = "text-ink underline decoration-ink/25 underline-offset-[4px] transition-colors hover:decoration-ink";
 
-const faqs = [
+const faqs: { question: string; answer: string; rich?: ReactNode }[] = [
   {
-    question: "What is the Hypercerts Protocol?",
+    question: "What is Hypercerts?",
     answer:
       "Hypercerts is an open protocol to connect projects with those who review them, vouch for them, and back them, creating the trust it takes to fund what matters. Shared data formats, usage guidance, and supporting infrastructure make project records and the signals around them reusable across compatible applications and agents, rather than keeping them inside one platform.",
   },
   {
     question: "What problem does it solve?",
     answer:
-      "Projects repeatedly explain the same work in applications and reports, while funders and networks struggle to reuse what others already know. Hypercerts makes that information attributable and reusable, so evidence and trust can accumulate over time instead of starting from scratch with every funding process.",
+      "Applying for funding is bureaucratic: projects explain the same work again and again, on each funder's own forms, and even the most effective projects often don't know where next year's money will come from. Funders and networks struggle to reuse what others already know. Hypercerts makes that information attributable and reusable, so evidence and trust can accumulate over time instead of starting from scratch with every funding process.",
   },
   {
     question: "What is a hypercert?",
     answer:
-      "A hypercert brings together a claim about work with linked evidence, evaluations, and funding information. The claim describes who is doing what, when, and where; other people and organizations can add information over time. Creating a hypercert does not, by itself, verify the work or its impact.",
+      "A hypercert is a record of work: who did what, when and where. Evidence, evaluations, endorsements and funding records from other people and organizations can point to it over time. Publishing a hypercert does not, by itself, verify the work or its impact.",
   },
   {
     question: "Who decides whether the information is trustworthy?",
@@ -67,7 +48,7 @@ const faqs = [
   {
     question: "What role does AI play?",
     answer:
-      "AI makes polished applications cheap to produce, so funders need signals from outside the application. Hypercerts records are structured and attributable: people and AI agents alike can read them, inspect the evidence behind them, and see who contributed each assessment. Hypercerts does not verify impact or make funding decisions itself. It provides open, shared context for the people and systems that do.",
+      "A polished proposal now takes minutes to write, so a strong application no longer proves much, and funders need signals from outside it. At the same time, funders and platforms are starting to use AI to screen applications, rank projects and recommend where funding goes. That can help, if these systems know what to trust. Hypercerts records are structured and attributable: people and AI agents alike can read them, inspect the evidence behind them, and see who contributed each assessment. Hypercerts does not verify impact or make funding decisions itself. It provides open, shared context for the people and systems that do.",
   },
   {
     question: "Do we need to replace our existing platform?",
@@ -77,9 +58,19 @@ const faqs = [
   {
     question: "Do I need a blockchain or cryptocurrency to use Hypercerts?",
     answer:
-      "No. Hypercerts records are built on AT Protocol, the open protocol also used by Bluesky, which provides portable identities and signed data repositories. Applications can use different payment systems where needed; blockchain transactions and cryptocurrency are not required to publish or use Hypercerts records.",
-    richAnswer:
-      'No. Hypercerts records are built on <a href="https://atproto.com" target="_blank" rel="noopener noreferrer" class="text-brand-accent hover:text-brand-black transition underline">AT Protocol</a>, the open protocol also used by Bluesky, which provides portable identities and signed data repositories. Applications can use different payment systems where needed; blockchain transactions and cryptocurrency are not required to publish or use Hypercerts records.',
+      "No. Hypercerts was previously built on blockchain technology, but it isn't needed anymore. Hypercerts records are built on AT Protocol, the open protocol also used by Bluesky, which provides portable identities and signed data repositories. Applications can use different payment systems where needed; blockchain transactions and cryptocurrency are not required to publish or use Hypercerts records.",
+    rich: (
+      <>
+        No. Hypercerts was previously built on blockchain technology, but it isn&apos;t needed anymore.
+        Hypercerts records are built on{" "}
+        <a href={links.atproto} target="_blank" rel="noopener noreferrer" className={ext}>
+          AT Protocol
+        </a>
+        , the open protocol also used by Bluesky, which provides portable identities and signed data
+        repositories. Applications can use different payment systems where needed; blockchain
+        transactions and cryptocurrency are not required to publish or use Hypercerts records.
+      </>
+    ),
   },
   {
     question: "What kinds of work can use Hypercerts?",
@@ -87,144 +78,173 @@ const faqs = [
       "Hypercerts is designed to support valuable work such as local energy, community land regeneration, journalism, and AI safety research. The relevant evidence and evaluation methods differ by domain. Ma Earth's regenerative-land funding rounds provide a concrete example of the infrastructure in use.",
   },
   {
-    question: "Is the Hypercerts Protocol free to use?",
+    question: "Is Hypercerts free to use?",
     answer:
-      "The Hypercerts Protocol is open and free to build on. Running an application may still involve costs for hosting, third-party services, payment processing, or integration support. Those costs depend on the services and providers you choose.",
+      "Hypercerts is open and free to build on. Running an application may still involve costs for hosting, third-party services, payment processing, or integration support. Those costs depend on the services and providers you choose.",
   },
   {
     question: "How can I get started?",
     answer:
       "If you're building an application, start with the documentation to understand the protocol and the available integration paths. If you're a project, funder, network, or evaluator, contact us about your workflow and what you want to achieve. We can help identify whether an existing application or a focused integration is the right starting point.",
-    richAnswer:
-      'If you\'re building an application, start with the <a href="https://docs.hypercerts.org" target="_blank" rel="noopener noreferrer" class="text-brand-accent hover:text-brand-black transition underline">documentation</a> to understand the protocol and the available integration paths. If you\'re a project, funder, network, or evaluator, contact us about your workflow and what you want to achieve. We can help identify whether an existing application or a focused integration is the right starting point.',
+    rich: (
+      <>
+        If you&rsquo;re building an application, start with the{" "}
+        <a href={links.docs} target="_blank" rel="noopener noreferrer" className={ext}>
+          documentation
+        </a>{" "}
+        to understand the protocol and the available integration paths. If you&rsquo;re a project,
+        funder, network, or evaluator, contact us about your workflow and what you want to achieve.
+        We can help identify whether an existing application or a focused integration is the right
+        starting point.
+      </>
+    ),
+  },
+];
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": `${siteUrl}/contact#faq`,
+  mainEntity: faqs.map((f) => ({
+    "@type": "Question",
+    name: f.question,
+    acceptedAnswer: { "@type": "Answer", text: f.answer },
+  })),
+};
+
+const elsewhere = [
+  {
+    label: "Community",
+    title: "Join the Telegram group",
+    body: "Updates, questions and help from the team and the people building with Hypercerts.",
+    href: links.telegram,
+  },
+  {
+    label: "Code",
+    title: "Follow along on GitHub",
+    body: "Lexicons, the Hypercerts API, Certified services and more, developed in the open.",
+    href: links.github,
+  },
+  {
+    label: "Docs",
+    title: "Read the Guide",
+    body: "How the records fit together, and the integration paths for apps and platforms.",
+    href: links.guide,
   },
 ];
 
 export default function ContactPage() {
   return (
-    <main id="main-content" tabIndex={-1} className="bg-white py-24 md:py-32 outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            "@id": "https://hypercerts.org/contact#faq",
-            mainEntity: faqs.map((faq) => ({
-              "@type": "Question",
-              name: faq.question,
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: faq.answer,
-              },
-            })),
-          }),
-        }}
-      />
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <p className="sr-only">
-        Contact the Hypercerts Foundation to participate as a builder, funder,
-        evaluator, or researcher. Reach out via email at team@hypercerts.org,
-        join the Telegram community, or explore the GitHub repositories.
+        Contact the Hypercerts Foundation to fund, integrate with, or build on Hypercerts. Write to
+        team@hypercerts.org, join the Telegram community, or explore the GitHub repositories.
       </p>
-      <div className="max-w-5xl mx-auto px-6">
-        {/* Heading: labelled like the "Start a conversation" buttons that
-            lead here. */}
-        <p className="mb-6 font-body text-body-sm uppercase tracking-[0.2em] text-ui-grey-dark">
-          Start a conversation
-        </p>
-        <h1 className="mb-16 text-balance font-display text-[36px] sm:text-[48px] md:text-display-2 leading-[1] tracking-[-0.02em] text-brand-black">
-          Whether you fund, evaluate, or build,{" "}
-          <br />
-          <span className="italic text-brand-accent">
-            we&rsquo;d love to hear from you
-          </span>
-        </h1>
 
-        <section
-          className="grid gap-10 md:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] md:gap-16"
-          aria-label="Contact form"
-        >
-          <div>
-            <p className="font-body text-body-lg leading-relaxed text-ui-grey-dark">
-              Tell us a little about your work, and we&rsquo;ll help find a useful
-              next step.
+      <section className="frame mt-[var(--gutter)]" aria-labelledby="contact-title">
+        <div className="grid gap-[var(--gutter)] lg:grid-cols-12">
+          {/* Who it's for */}
+          <div className="panel panel-pad flex flex-col lg:col-span-5">
+            <Label index="00" className="rise">
+              Contact
+            </Label>
+            <h1 id="contact-title" className="t-display rise mt-14 md:mt-20">
+              Start a conversation
+            </h1>
+            <p className="t-lead rise mt-6 max-w-[38ch] text-ink-2" style={{ ["--d" as string]: "80ms" }}>
+              Tell us a little about your work, and we&rsquo;ll help find a useful next step.
             </p>
-            <p className="mt-6 font-body text-body-sm leading-relaxed text-ui-grey-dark">
-              Prefer email? Write directly to{" "}
-              <a
-                href="mailto:team@hypercerts.org"
-                className="font-medium text-brand-accent underline decoration-brand-accent/40 underline-offset-4 transition hover:text-brand-black"
-              >
-                team@hypercerts.org
+
+            <p className="rise mt-12 border-t border-line pt-5 text-[0.95rem] text-ink-2 lg:mt-auto" style={{ ["--d" as string]: "140ms" }}>
+              Prefer email?{" "}
+              <a href={`mailto:${links.email}`} className={ext}>
+                {links.email}
               </a>
             </p>
           </div>
-          <ContactForm />
-        </section>
 
-        {/* Contact sections */}
-        <div className="mt-20 grid gap-10 md:grid-cols-2">
-          {contactSections.map((section) => (
-            <div
-              key={section.title}
-              className="border-t-2 border-brand-black pt-6"
-            >
-              <h2 className="font-display text-heading-4 text-brand-black mb-3">
-                {section.title}
-              </h2>
-              <p className="font-body text-body-lg text-ui-grey-dark leading-relaxed mb-5">
-                {section.description}
-              </p>
-              <div className="flex flex-col gap-2">
-                {section.links.map((link) => (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-body text-body-sm text-brand-accent font-medium hover:text-brand-black transition"
-                  >
-                    {link.label} <span aria-hidden="true">↗</span>
+          {/* The form, on a field */}
+          {/* Small screens: a plain tone panel, so the form card doesn't sit in a thin ring of colour. */}
+          <div className="panel relative flex flex-col justify-center bg-tone sm:grain lg:col-span-7">
+            <div className="absolute inset-0 hidden sm:block" aria-hidden>
+              <GradientField preset="canopy" seed={11} speed={0.6} />
+            </div>
+            <div className="relative z-10 p-3 sm:p-[calc(var(--pad)*0.75)]">
+              <ContactForm />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Other ways in */}
+      <section className="frame mt-[var(--gutter)]" aria-label="Other ways to reach us">
+        <ul className="grid gap-[var(--gutter)] md:grid-cols-3" data-stagger>
+          {elsewhere.map((e) => (
+            <li key={e.title} className="reveal">
+              <a
+                href={e.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="panel group flex h-full flex-col gap-4 p-7 transition-colors duration-300 hover:bg-[#fbfbf9] md:p-8"
+              >
+                <span className="flex items-center justify-between">
+                  <span className="t-label text-ink-3">{e.label}</span>
+                  <span className="grid size-9 place-items-center rounded-full bg-tone transition-colors duration-300 group-hover:bg-ink group-hover:text-white">
+                    <ArrowUpRight className="size-3.5" />
+                  </span>
+                </span>
+                <span className="mt-6 text-[1.35rem] leading-[1.2] tracking-[-0.02em]">{e.title}</span>
+                <span className="text-[0.97rem] leading-relaxed text-ink-2">{e.body}</span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* FAQ */}
+      <section className="frame mt-[var(--gutter)]" aria-labelledby="faq-title">
+        <div className="panel panel-pad">
+          <div className="grid gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <div className="lg:sticky lg:top-[calc(var(--header-h)+40px)]">
+                <Label className="reveal">Questions</Label>
+                <h2 id="faq-title" className="t-title reveal mt-8">
+                  Common questions
+                </h2>
+                <p className="t-body reveal mt-5 max-w-[34ch] text-ink-2">
+                  Something else on your mind? Ask it in the form above, or in the{" "}
+                  <a href={links.telegram} target="_blank" rel="noopener noreferrer" className={ext}>
+                    Telegram group
                   </a>
+                  .
+                </p>
+              </div>
+            </div>
+            <div className="lg:col-span-8">
+              <div className="border-b border-line">
+                {faqs.map((f) => (
+                  <details key={f.question} className="group reveal border-t border-line">
+                    <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-6 text-[clamp(1.1rem,1.5vw,1.3rem)] leading-[1.3] tracking-[-0.015em] text-ink transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
+                      {f.question}
+                      <span
+                        className="relative mt-1 grid size-7 shrink-0 place-items-center rounded-full bg-tone text-ink transition-[transform,background-color] duration-300 group-open:rotate-45 group-open:bg-ink group-open:text-white"
+                        aria-hidden
+                      >
+                        <svg viewBox="0 0 12 12" className="size-3" fill="none">
+                          <path d="M6 1.5v9M1.5 6h9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                        </svg>
+                      </span>
+                    </summary>
+                    <p className="t-body max-w-[64ch] pb-7 pr-12 text-ink-2">{f.rich ?? f.answer}</p>
+                  </details>
                 ))}
               </div>
             </div>
-          ))}
-        </div>
-
-        {/* FAQ section */}
-        <div className="mt-24 border-t border-ui-separator pt-16">
-          <p className="font-body text-body-sm uppercase tracking-[0.2em] text-ui-grey-dark mb-4">
-            Frequently asked questions
-          </p>
-          <h2 className="font-display text-[28px] sm:text-[36px] md:text-[48px] leading-[1.1] tracking-[-0.02em] text-brand-black mb-12">
-            Common questions
-          </h2>
-
-          <div className="max-w-3xl divide-y divide-ui-separator">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="group py-5 first:pt-0">
-                <summary className="flex items-center justify-between cursor-pointer list-none font-display text-heading-4 text-brand-black hover:text-brand-accent transition">
-                  {faq.question}
-                  <span className="ml-4 flex-shrink-0 text-ui-grey group-open:rotate-45 transition-transform duration-200 text-[24px] leading-none">
-                    +
-                  </span>
-                </summary>
-                {faq.richAnswer ? (
-                  <p
-                    className="font-body text-body-lg text-ui-grey-dark leading-relaxed mt-3 pr-10"
-                    dangerouslySetInnerHTML={{ __html: faq.richAnswer }}
-                  />
-                ) : (
-                  <p className="font-body text-body-lg text-ui-grey-dark leading-relaxed mt-3 pr-10">
-                    {faq.answer}
-                  </p>
-                )}
-              </details>
-            ))}
           </div>
         </div>
-      </div>
-    </main>
+      </section>
+    </>
   );
 }
