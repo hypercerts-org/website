@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 /* The link preview cards, one per main page. Source: scripts/social-card.html,
    rendered with scripts/render-social-card.mjs into public/img/og/.
    New cards get a new date, so the filenames change and messenger caches
-   pick them up: set OG_DATE to it and add the old date to retiredOgDates. */
+   pick them up: set OG_DATE to it and add the old date to retiredOgDates.
+   A second set on the same day takes a letter, as in 2026-12-08b. */
 export const ogPages = ["home", "vision", "funders", "platforms", "protocol", "about", "contact", "blog"] as const;
 export type OgPage = (typeof ogPages)[number];
 
-export const OG_DATE = "2026-12-08";
+export const OG_DATE = "2026-12-08b";
 
 const ogAlt: Record<OgPage, string> = {
   home:
@@ -53,7 +54,7 @@ export const retiredOgImages = [
 
 /* Earlier OG_DATEs. Each page's card from those dates redirects to its
    current card. */
-export const retiredOgDates: string[] = [];
+export const retiredOgDates: string[] = ["2026-12-08"];
 
 /* A page that sets its own openGraph or twitter replaces the root one
    entirely, so pages spread these in to keep the shared fields. */
