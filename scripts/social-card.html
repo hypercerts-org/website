@@ -5,8 +5,14 @@
   to see a card. Render them all with:
     node scripts/render-social-card.mjs YYYY-MM-DD
   which writes public/img/og/<page>-YYYY-MM-DD.jpg. Then set OG_DATE in
-  lib/metadata.ts to the same date and retire the old home card there.
-  Each card uses its page's headline and the colour field of its hero.
+  lib/metadata.ts to the same date and add the old date to retiredOgDates.
+
+  Many apps (WhatsApp, Telegram, Messenger, Slack's compact view) show only
+  a square cut from the middle of the image. So everything that matters sits
+  in the middle 630x630: the logo and headline at the top, the page's main
+  record below them and the address at the bottom. The records at the sides
+  only show in the wide preview. The
+  card fills the image edge to edge, because apps round the corners.
 -->
 <html>
 <head>
@@ -15,92 +21,104 @@
   @font-face { font-family: "Instrument Sans"; src: url("../assets/fonts/InstrumentSans-Regular.ttf"); }
   @font-face { font-family: "Geist Mono"; src: url("../assets/fonts/GeistMono-Regular.ttf"); }
   * { box-sizing: border-box; margin: 0; }
-  body { width: 1200px; height: 630px; background: #f1f0eb; padding: 14px; font-family: "Instrument Sans"; }
-  .card { position: relative; width: 100%; height: 100%; border-radius: 26px; overflow: hidden; }
+  body { width: 1200px; height: 630px; font-family: "Instrument Sans"; }
+  .card { position: relative; width: 1200px; height: 630px; overflow: hidden; }
   .card::after {
     content: ""; position: absolute; inset: 0; opacity: .16; mix-blend-mode: overlay; pointer-events: none;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
   .scrim { position: absolute; inset: 0; }
   .dark { color: #fff; }
-  .dark .scrim { background: linear-gradient(90deg, rgba(4,26,19,.55), rgba(4,26,19,.1) 60%, transparent); }
+  .dark .scrim { background: radial-gradient(60% 70% at 50% 30%, rgba(4,26,19,.42), transparent 75%); }
   .light { color: #121211; }
-  .light .scrim { background: linear-gradient(90deg, rgba(255,255,255,.5), rgba(255,255,255,.12) 60%, transparent); }
-  .logo { position: absolute; left: 56px; top: 50px; height: 34px; }
-  .text { position: absolute; left: 56px; bottom: 48px; width: 610px; display: flex; flex-direction: column; }
-  .eyebrow { font: 16px "Geist Mono"; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 22px; }
-  .dark .eyebrow { color: rgba(255,255,255,.8); }
-  .light .eyebrow { color: rgba(18,18,17,.7); }
-  .title { font-size: 68px; line-height: 1.02; letter-spacing: -0.04em; text-wrap: balance; }
+  .light .scrim { background: radial-gradient(60% 70% at 50% 30%, rgba(255,255,255,.42), transparent 75%); }
+
+  /* the middle column: 600px wide, inside the 630px square */
+  .logo { position: absolute; left: 50%; top: 44px; height: 32px; transform: translateX(-50%); }
+  .head { position: absolute; left: 300px; width: 600px; top: 114px; text-align: center; }
+  /* the address at the bottom, centred, clear of the label X draws at the bottom left */
+  .url { position: absolute; left: 300px; width: 600px; bottom: 34px; text-align: center; font: 20px/24px "Geist Mono"; letter-spacing: .05em; text-transform: uppercase; }
+  .dark .url { color: #fff; }
+  .light .url { color: rgba(18,18,17,.7); }
+  .title { font-size: 56px; line-height: 1.02; letter-spacing: -0.04em; }
   .dark .title span { color: #c9ef8a; }
   .light .title span { color: #0a6e55; }
-  .lead { font-size: 22px; line-height: 1.35; letter-spacing: -0.01em; margin-top: 20px; max-width: 30ch; }
-  .dark .lead { color: rgba(255,255,255,.8); }
-  .light .lead { color: rgba(18,18,17,.72); }
-  .url { font: 17px "Geist Mono"; letter-spacing: .04em; text-transform: uppercase; margin-top: 30px; }
-  .dark .url { color: rgba(255,255,255,.75); }
-  .light .url { color: rgba(18,18,17,.65); }
 
   /* records drawn as UI, as on the site */
-  .rec { position: absolute; background: rgba(255,255,255,.9); color: #121211; border-radius: 18px; padding: 20px 22px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.5); }
-  .nsid { font: 14px "Geist Mono"; color: #5f5e59; display: flex; align-items: center; gap: 9px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-  .by { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(18,18,17,.08); font: 13px "Geist Mono"; color: #8d8c86; }
-  .rec h3 { font-weight: 400; font-size: 27px; letter-spacing: -0.02em; margin-top: 14px; }
-  .rec p { font-size: 16px; line-height: 1.4; color: #5f5e59; margin-top: 6px; }
-  .rec .v { font-size: 30px; letter-spacing: -0.03em; margin-top: 10px; }
-  .rec .s { font-size: 14px; color: #5f5e59; }
-  .rec .line { font-size: 17px; color: #121211; margin-top: 10px; }
+  .el { position: absolute; }
+  .mid { left: 50%; transform: translateX(-50%); }
+  .l { left: 14px; } .r { right: 14px; }
+  .rec { background: rgba(255,255,255,.92); color: #121211; border-radius: 18px; padding: 18px 20px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.5); }
+  /* on the light fields, the site's softer card shadow (components/audience/funders/FundersHero.tsx) */
+  .light .rec { box-shadow: 0 0 0 1px rgba(18,18,17,.05), 0 16px 36px -22px rgba(60,40,10,.5); }
+  .side .rec { padding: 14px 16px; border-radius: 16px; }
+  .nsid { font: 13px "Geist Mono"; color: #5f5e59; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .side .nsid { font-size: 11.5px; gap: 7px; }
+  .side .rec .line { font-size: 17px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .by { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(18,18,17,.08); font: 12px "Geist Mono"; color: #686762; }
+  .rec h3 { font-weight: 400; font-size: 26px; letter-spacing: -0.02em; margin-top: 12px; }
+  .rec p { font-size: 15px; line-height: 1.4; color: #5f5e59; margin-top: 6px; }
+  .rec .v { font-size: 28px; letter-spacing: -0.03em; margin-top: 8px; }
+  .rec .s { font-size: 13px; color: #5f5e59; margin-top: 2px; }
+  .rec .line { font-size: 19px; letter-spacing: -0.015em; color: #121211; margin-top: 8px; line-height: 1.25; text-wrap: balance; }
+  .k { font: 11.5px "Geist Mono"; letter-spacing: .05em; text-transform: uppercase; color: #686762; }
+  .mid .k { font-size: 13px; }
+  .rec.weak { background: rgba(255,255,255,.34); color: rgba(18,18,17,.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+  .rec.weak .line { color: rgba(18,18,17,.55); }
+  .rows { display: flex; flex-direction: column; gap: 8px; }
+  .rows .rec { padding: 11px 20px; }
+  .rec .line:first-child { margin-top: 0; }
+  .rec .line + .k { margin-top: 6px; }
 
-  /* stacks and panels for the other pages */
-  .stack { position: absolute; right: 56px; display: flex; flex-direction: column; gap: 10px; }
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 18px; border-radius: 16px; padding: 14px 18px; background: rgba(255,255,255,.88); color: #121211; box-shadow: 0 16px 40px -24px rgba(60,40,10,.45); }
-  .row.weak { background: rgba(255,255,255,.3); color: rgba(18,18,17,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
-  .row .who { font: 12px "Geist Mono"; color: #5f5e59; }
-  .row .what { font-size: 20px; letter-spacing: -0.015em; margin-top: 4px; }
-  .row .meta { font: 12px "Geist Mono"; color: rgba(18,18,17,.75); text-align: right; flex-shrink: 0; }
-  .caption { font: 13px "Geist Mono"; margin-top: 8px; }
-  .light .caption { color: rgba(18,18,17,.7); }
-  .dark .caption { color: rgba(255,255,255,.7); }
-  .quote { position: absolute; right: 60px; top: 150px; width: 430px; padding: 34px 34px 30px; border-radius: 22px; background: rgba(255,255,255,.9); color: #121211; box-shadow: 0 30px 60px -30px rgba(0,0,0,.55); }
-  .quote q { display: block; font-size: 44px; line-height: 1.08; letter-spacing: -0.03em; quotes: "\201C" "\201D"; }
-  .quote .cite { font: 13px "Geist Mono"; letter-spacing: .04em; text-transform: uppercase; color: #686762; margin-top: 22px; }
-  .code { position: absolute; right: 56px; top: 118px; width: 470px; padding: 24px 28px; border-radius: 20px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); font: 19px/1.95 "Geist Mono"; }
-  .code .h { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.55); margin-bottom: 8px; }
+  .quote { padding: 30px 34px 26px; }
+  .quote q { display: block; font-size: 40px; line-height: 1.08; letter-spacing: -0.03em; quotes: "\201C" "\201D"; text-wrap: balance; }
+  .quote .cite { font: 14px "Geist Mono"; letter-spacing: .05em; text-transform: uppercase; color: #686762; margin-top: 18px; }
+  .code { padding: 18px 28px; border-radius: 20px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); font: 17px/1.5 "Geist Mono"; color: #fff; }
+  .code .h { font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: rgba(255,255,255,.55); margin-bottom: 6px; }
   .code .o { color: #7fd1ae; } .code .c { color: #9ccbe6; } .code b { font-weight: 400; color: #fff; }
-  .facts { position: absolute; right: 56px; top: 132px; width: 440px; border-radius: 20px; background: rgba(255,255,255,.88); color: #121211; padding: 6px 26px; box-shadow: 0 20px 50px -28px rgba(60,40,10,.5); }
-  .facts div { padding: 16px 0; border-top: 1px solid rgba(18,18,17,.08); }
-  .facts div:first-child { border-top: 0; }
-  .facts dt { font: 12px "Geist Mono"; letter-spacing: .05em; text-transform: uppercase; color: #686762; }
-  .facts dd { font-size: 20px; letter-spacing: -0.015em; margin-top: 4px; }
-  .signin { position: absolute; right: 150px; top: 70px; width: 340px; border-radius: 20px; background: rgba(255,255,255,.92); color: #121211; padding: 22px 24px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.5); }
-  .signin .host { font: 13px "Geist Mono"; color: #686762; }
-  .signin .hi { font-size: 26px; letter-spacing: -0.02em; margin-top: 12px; }
-  .signin .field { margin-top: 16px; border-radius: 10px; padding: 11px 14px; font-size: 16px; color: #686762; box-shadow: inset 0 0 0 1px #d6d4cc; }
-  .signin .btn { margin-top: 10px; border-radius: 10px; padding: 12px 14px; font-size: 16px; text-align: center; background: #121211; color: #fff; }
-  .signin .note { font: 12px "Geist Mono"; color: #686762; margin-top: 12px; text-align: center; }
-  .mail { position: absolute; right: 56px; top: 160px; width: 440px; border-radius: 22px; background: rgba(255,255,255,.9); color: #121211; padding: 26px 28px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.5); }
-  .mail .k { font: 13px "Geist Mono"; letter-spacing: .05em; text-transform: uppercase; color: #686762; }
-  .mail .addr { font-size: 34px; letter-spacing: -0.03em; margin-top: 10px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
-  .chip { border-radius: 999px; padding: 8px 14px; font-size: 15px; background: #ecebe5; color: #3c3b37; }
-  .posts { position: absolute; right: 56px; top: 120px; width: 450px; display: flex; flex-direction: column; gap: 10px; }
-  .post { border-radius: 18px; background: rgba(255,255,255,.88); color: #121211; padding: 18px 22px; box-shadow: 0 16px 40px -24px rgba(40,60,20,.45); }
-  .post .k { font: 12px "Geist Mono"; letter-spacing: .05em; text-transform: uppercase; color: #686762; }
-  .post .t { font-size: 20px; letter-spacing: -0.015em; margin-top: 6px; line-height: 1.25; }
+  .signin { padding: 20px 22px; }
+  .signin .host { font: 12px "Geist Mono"; color: #686762; }
+  .signin .hi { font-size: 24px; letter-spacing: -0.02em; margin-top: 10px; }
+  .signin .field { margin-top: 14px; border-radius: 10px; padding: 10px 14px; font-size: 15px; color: #686762; box-shadow: inset 0 0 0 1px #d6d4cc; }
+  .signin .btn { margin-top: 10px; border-radius: 10px; padding: 11px 14px; font-size: 15px; text-align: center; background: #121211; color: #fff; }
+  .signin .note { font: 12px "Geist Mono"; color: #686762; margin-top: 10px; text-align: center; }
+  .mail .addr { font-size: 34px; letter-spacing: -0.03em; margin-top: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip { border-radius: 999px; padding: 7px 13px; font-size: 14px; background: #ecebe5; color: #3c3b37; }
+  /* the contact form, as on the page (components/contact/ContactForm.tsx) */
+  .form .lab { font-size: 16px; color: #3c3b37; }
+  .form .chips { margin-top: 10px; gap: 6px; flex-wrap: nowrap; }
+  .form .chip { font-size: 14.5px; padding: 7px 12px; white-space: nowrap; }
+  .form .lab + .area { margin-top: 8px; }
+  .form .chips + .lab { margin-top: 16px; }
+  .form .area { border-radius: 12px; background: #f7f6f2; box-shadow: inset 0 0 0 1px #e3e1da; padding: 11px 14px; height: 72px; font-size: 16px; line-height: 1.4; color: #686762; text-wrap: balance; }
+  /* the button on the right, clear of the label X draws at the bottom left on phones */
+  .form .foot { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; margin-top: 14px; }
+  .form .send { border-radius: 999px; background: #121211; color: #fff; padding: 11px 20px; font-size: 15px; }
+  .form .addr2 { font-size: 16px; color: #686762; }
+  .form .addr2 b { font: 500 17px "Geist Mono"; color: #3c3b37; margin-left: 6px; }
+  .types { display: flex; flex-direction: column; gap: 10px; }
+  .pills { display: flex; flex-wrap: nowrap; justify-content: center; gap: 10px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; padding: 9px 14px; font-size: 15.5px; color: #fff; background: rgba(4,26,19,.22); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+  /* the lexicon stream from the profile banners (hypercerts-comms-history/profiles, option G) */
+  .stream { position: absolute; top: 0; display: flex; flex-direction: column; gap: 12px; -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); }
+  .stream div { display: flex; align-items: center; gap: 9px; font: 11.5px "Geist Mono"; color: rgba(255,255,255,.6); white-space: nowrap; height: 22px; }
+  .stream i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .stream i.ring { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.8); }
+  .stream div.hi { background: rgba(255,255,255,.94); color: #121211; border-radius: 6px; padding: 0 9px; margin-left: -9px; align-self: flex-start; }
+  .stream div.hi i.ring { box-shadow: inset 0 0 0 1.5px #121211; }
 </style>
 </head>
 <body>
   <div class="card" id="card">
     <div class="scrim"></div>
-    <img class="logo" id="logo" alt="" />
     <div id="visual"></div>
-    <div class="text">
-      <p class="eyebrow" id="eyebrow"></p>
+    <img class="logo" id="logo" alt="" />
+    <div class="head">
       <p class="title" id="title"></p>
-      <p class="lead" id="lead"></p>
-      <p class="url" id="url"></p>
     </div>
+    <p class="url" id="url"></p>
   </div>
 <script>
   /* Gradients are the CSS versions of the site's GradientField presets
@@ -115,7 +133,9 @@
     dawn: "radial-gradient(110% 90% at 0% 0%, #b9d4df 0%, transparent 60%), radial-gradient(100% 80% at 100% 100%, #f8d9a2 0%, transparent 60%), radial-gradient(80% 70% at 70% 30%, #fcf2e1 0%, transparent 70%), #f3c09a",
     canopy: "radial-gradient(120% 90% at 15% 100%, #0b3b2e 0%, transparent 60%), radial-gradient(90% 80% at 85% 10%, #e9f7a0 0%, transparent 60%), radial-gradient(80% 70% at 60% 60%, #8fd16b 0%, transparent 70%), #1e9a7a",
     meadow: "radial-gradient(110% 90% at 0% 100%, #bfe3a5 0%, transparent 60%), radial-gradient(100% 80% at 100% 0%, #f5f3d8 0%, transparent 60%), radial-gradient(80% 70% at 50% 50%, #9fd9c4 0%, transparent 70%), #e6f5a1",
-    earth: "radial-gradient(120% 90% at 10% 100%, #2a1d15 0%, transparent 62%), radial-gradient(90% 80% at 92% 0%, #f3e6cf 0%, transparent 55%), radial-gradient(80% 70% at 65% 60%, #d9a77a 0%, transparent 70%), #8a5a3a",
+    /* canopy with its light glow moved into the corner, away from the headline */
+    contact: "radial-gradient(120% 90% at 40% 108%, #0b3b2e 0%, transparent 60%), radial-gradient(70% 70% at 100% -18%, #e9f7a0 0%, transparent 60%), radial-gradient(80% 70% at 92% 92%, #8fd16b 0%, transparent 70%), #1e9a7a",
+    earth: "radial-gradient(120% 90% at 10% 100%, #2a1d15 0%, transparent 62%), radial-gradient(70% 70% at 98% -5%, #f3e6cf 0%, transparent 55%), radial-gradient(80% 70% at 94% 90%, #d9a77a 0%, transparent 70%), #8a5a3a",
   };
 
   const nsid = (dot, id) => `<div class="nsid"><i class="dot" style="background:${dot}"></i>${id}</div>`;
@@ -124,76 +144,132 @@
     const cls = id.startsWith("app.certified") ? "c" : "o";
     return `<div><span class="${cls}">${id.slice(0, i + 1)}</span><b>${id.slice(i + 1)}</b></div>`;
   };
+  /* A column of lexicon names, as in the profile banners. Colours as in
+     components/records/RecordCard.tsx; an organization is a ring. */
+  const KIND = {
+    "org.hypercerts.claim.activity": "#1e9a7a",
+    "org.hypercerts.claim.contribution": "#6cbf5a",
+    "org.hypercerts.context.attachment": "#9ccbe6",
+    "org.hypercerts.context.measurement": "#f7c948",
+    "org.hypercerts.context.evaluation": "#f49a5b",
+    "org.hypercerts.funding.receipt": "#e4572e",
+    "app.certified.badge.award": "#8b7fd6",
+    "app.certified.actor.organization": "ring",
+  };
+  const stream = (left, top, ids, hi) =>
+    `<div class="stream" style="left:${left}px;top:${top}px">${ids
+      .map((id, i) => {
+        const k = KIND[id];
+        const dot = k === "ring" ? `<i class="ring"></i>` : `<i style="background:${k}"></i>`;
+        return `<div${i === hi ? ' class="hi"' : ""}>${dot}${id}</div>`;
+      })
+      .join("")}</div>`;
+  /* where = "mid" (inside the square), "l" or "r" (wide preview only) */
+  const at = (where, top, width, html) =>
+    `<div class="el ${where}${where === "mid" ? "" : " side"}" style="top:${top}px;width:${width}px">${html}</div>`;
 
   const PAGES = {
     home: {
-      theme: "dark", field: "home", url: "hypercerts.org",
-      title: "Open infrastructure for funding <span>valuable work</span>",
-      visual: `
-        <div class="rec" style="right:360px;top:52px;width:320px;padding:16px 18px">${nsid("#e4572e", "org.hypercerts.funding.receipt")}<div class="v">$140,000</div><div class="s">from 3,100 supporters, matched</div></div>
-        <div class="rec" style="right:60px;top:182px;width:400px">${nsid("#1e9a7a", "org.hypercerts.claim.activity")}<h3>Riverbank food forest</h3><p>Fruit and shade trees along 40 km of degraded river, planted by 1,200 farming households.</p><div class="by">@riverbank.example</div></div>
-        <div class="rec" style="right:96px;bottom:56px;width:372px;padding:16px 18px">${nsid("#f49a5b", "org.hypercerts.context.evaluation")}<div class="line">Site visit confirms 520 ha planted. Survival at 81%.</div></div>`,
+      theme: "dark", field: "deep", url: "hypercerts.org", logoTop: 135, headTop: 205,
+      scrim: "radial-gradient(60% 70% at 50% 46%, rgba(4,26,19,.42), transparent 75%)",
+      title: "Open infrastructure for<br />funding <span>valuable work</span>",
+      visual:
+        /* The record types, in two rows as the site tells it (components/home/Records.tsx):
+           the work, then what others add to it. Colours from components/records/RecordCard.tsx;
+           an endorsement is a badge (components/home/Anatomy.tsx), so it takes the badge colour.
+           Projects have none there, so they take the card's lime. */
+        at("mid", 351, 600, `<div class="types">${[
+          [["#c9ef8a", "Projects"], ["#1e9a7a", "Activities"], ["#9ccbe6", "Evidence"], ["#f7c948", "Measurements"]],
+          [["#f49a5b", "Evaluations"], ["#8b7fd6", "Endorsements"], ["#e4572e", "Funding receipts"]],
+        ].map((row) => `<div class="pills">${row.map(([dot, label]) => `<span class="pill"><i class="dot" style="background:${dot}"></i>${label}</span>`).join("")}</div>`).join("")}</div>`) +
+        /* the profile banners' lexicon stream down both sides, outside the square */
+        stream(16, 12, [
+          "app.certified.badge.award", "org.hypercerts.funding.receipt", "org.hypercerts.context.attachment",
+          "app.certified.actor.organization", "org.hypercerts.context.evaluation", "org.hypercerts.claim.activity",
+          "org.hypercerts.context.measurement", "app.certified.actor.organization", "org.hypercerts.claim.contribution",
+          "org.hypercerts.funding.receipt", "org.hypercerts.claim.activity", "app.certified.badge.award",
+          "org.hypercerts.context.evaluation", "org.hypercerts.context.attachment", "app.certified.badge.award",
+          "org.hypercerts.claim.activity", "org.hypercerts.funding.receipt",
+        ], 7) +
+        stream(934, -50, [
+          "org.hypercerts.context.measurement", "org.hypercerts.context.attachment", "org.hypercerts.claim.activity",
+          "app.certified.actor.organization", "org.hypercerts.claim.activity", "org.hypercerts.context.evaluation",
+          "app.certified.badge.award", "org.hypercerts.claim.contribution", "org.hypercerts.context.attachment",
+          "app.certified.actor.organization", "org.hypercerts.context.evaluation", "org.hypercerts.claim.activity",
+          "org.hypercerts.funding.receipt", "org.hypercerts.context.measurement", "app.certified.badge.award",
+          "org.hypercerts.claim.contribution", "org.hypercerts.context.evaluation", "org.hypercerts.claim.activity",
+          "org.hypercerts.funding.receipt",
+        ], 12),
     },
     vision: {
-      theme: "dark", field: "earth", eyebrow: "Vision", url: "hypercerts.org/vision", size: 62,
-      title: "What we choose to fund shapes <span>the future we create</span>",
-      visual: `<div class="quote"><q>You can’t vibe code trust.</q><p class="cite">Holke Brammer, Founder and director</p></div>`,
+      theme: "dark", field: "earth", url: "hypercerts.org/vision",
+      title: "What we choose to fund<br /><span>shapes the future<br />we create</span>",
+      visual: at("mid", 346, 470, `<div class="rec quote"><q>You can’t vibe code trust.</q><p class="cite">Holke Brammer, Founder and director</p></div>`),
     },
+    /* Side cards: left at the main record's top + 40, right at + 96, the taller one on the left. */
     funders: {
-      theme: "light", field: "dawn", eyebrow: "For funders", url: "hypercerts.org/funders", size: 64,
+      theme: "light", field: "dawn", url: "hypercerts.org/funders",
       title: "See what others already know <span>before you decide</span>",
-      visual: `<div class="stack" style="top:92px;width:460px">
-        <div class="row weak"><div><div class="who">Written by the applicant</div><div class="what">A polished proposal</div></div><div class="meta">minutes, with AI</div></div>
-        <div class="row"><div><div class="who">Vouched for by a peer network</div><div class="what">Member in good standing</div></div><div class="meta">since 2024</div></div>
-        <div class="row"><div><div class="who">Assessed by a land trust</div><div class="what">Site visit, survival at 81%</div></div><div class="meta">with photos<br />and plot data</div></div>
-        <div class="row"><div><div class="who">Backed by 3,100 supporters</div><div class="what">Funding received</div></div><div class="meta">recorded by<br />the funder</div></div>
-        <p class="caption">Said about the work, by others, under their own names.</p>
-      </div>`,
+      visual:
+        at("mid", 296, 440, `<div class="rows">
+          <div class="rec"><div class="line">Vouched for by a peer network</div><div class="k">Member in good standing</div></div>
+          <div class="rec"><div class="line">Assessed by a land trust</div><div class="k">Site visit, survival at 81%</div></div>
+          <div class="rec"><div class="line">Backed by 3,100 supporters</div><div class="k">$140,000, matched</div></div></div>`) +
+        at("l", 336, 262, `<div class="rec"><div class="line">By others, under their own names</div><div class="k">Said about the work</div></div>`) +
+        at("r", 392, 262, `<div class="rec weak"><div class="line">A polished proposal</div><div class="k">Written by the applicant</div></div>`),
     },
     platforms: {
-      theme: "dark", field: "deep", eyebrow: "For platforms and networks", url: "hypercerts.org/platforms", size: 66,
-      title: "Keep your platform. <span>Join a larger ecosystem</span>",
-      visual: `
-        <div class="signin"><div class="host">your-platform.example</div><div class="hi">Welcome back</div><div class="field">maria@coop.example</div><div class="btn">Send me a code</div><div class="note">No password needed.</div></div>
-        <div class="rec" style="right:56px;bottom:64px;width:360px;padding:16px 18px">${nsid("#2a6f86", "app.certified.badge.award")}<div class="line" style="font-size:22px;letter-spacing:-0.02em">Member in good standing</div><div class="by">@your-network.example</div></div>`,
+      theme: "dark", field: "deep", url: "hypercerts.org/platforms",
+      title: "Keep your platform.<br /><span>Join a larger ecosystem</span>",
+      visual:
+        at("mid", 302, 340, `<div class="rec signin"><div class="host">your-platform.example</div><div class="hi">Welcome back</div><div class="field">maria@coop.example</div><div class="btn">Send code</div><div class="note">Sign in with just your email</div></div>`) +
+        at("l", 342, 262, `<div class="rec">${nsid("#8b7fd6", "app.certified.badge.award")}<div class="line">Member in good standing</div><div class="by">@your-network.example</div></div>`) +
+        at("r", 398, 262, `<div class="rec">${nsid("#121211", "app.certified.actor.profile")}<div class="line">One profile for your members, across platforms</div></div>`),
     },
     protocol: {
-      theme: "dark", field: "night", eyebrow: "Protocol", url: "hypercerts.org/protocol", size: 64,
+      theme: "dark", field: "night", url: "hypercerts.org/protocol",
       title: "Build on records that <span>outlast any single app</span>",
-      visual: `<div class="code"><div class="h">Open lexicons</div>${[
+      visual: at("mid", 302, 480, `<div class="code"><div class="h">Open lexicons</div>${[
         "org.hypercerts.claim.activity",
         "org.hypercerts.context.evaluation",
         "org.hypercerts.context.measurement",
         "org.hypercerts.funding.receipt",
         "app.certified.badge.award",
         "app.certified.location",
-      ].map(lex).join("")}</div>`,
+      ].map(lex).join("")}</div>`),
     },
     about: {
-      theme: "light", field: "dawn", eyebrow: "About the Foundation", url: "hypercerts.org/about", size: 76,
-      title: "Stewards, <span>not gatekeepers</span>",
-      visual: `<dl class="facts">
-        <div><dt>What we are</dt><dd>An independent, grant-funded nonprofit</dd></div>
-        <div><dt>Where it began</dt><dd>Protocol Labs, 2022</dd></div>
-        <div><dt>What it runs on</dt><dd>AT Protocol, since September 2025</dd></div>
-        <div><dt>Who we are</dt><dd>A small team with many collaborators, working in the open</dd></div>
-      </dl>`,
+      theme: "light", field: "dawn", url: "hypercerts.org/about", size: 64,
+      title: "Stewards,<br /><span>not gatekeepers</span>",
+      visual:
+        at("mid", 339, 440, `<div class="rows">
+          <div class="rec"><div class="k">What we are</div><div class="line">An independent, grant-funded nonprofit</div></div>
+          <div class="rec"><div class="k">What it runs on</div><div class="line">AT Protocol, since September 2025</div></div></div>`) +
+        at("l", 379, 262, `<div class="rec"><div class="k">Who we are</div><div class="line">A small team with many collaborators, working in the open</div></div>`) +
+        at("r", 435, 262, `<div class="rec"><div class="k">Where it began</div><div class="line">Protocol Labs, 2022</div></div>`),
     },
     contact: {
-      theme: "dark", field: "canopy", eyebrow: "Contact", url: "hypercerts.org/contact", size: 80,
+      theme: "dark", field: "contact", url: "hypercerts.org/contact", size: 64,
       title: "Start a <span>conversation</span>",
-      visual: `<div class="mail"><div class="k">Write to us</div><div class="addr">team@hypercerts.org</div><div class="chips"><span class="chip">Funding</span><span class="chip">A platform or network</span><span class="chip">Building</span></div></div>`,
+      visual: at("mid", 242, 540, `<div class="rec form">
+        <div class="lab">I’m here about</div>
+        <div class="chips"><span class="chip">Funding</span><span class="chip">A platform or network</span><span class="chip">Building</span><span class="chip">Something else</span></div>
+        <div class="lab">What would you like to explore?</div>
+        <div class="area">Your funding program, network, platform, or what you want to build.</div>
+        <div class="foot"><span class="send">Send message →</span><span class="addr2">Prefer email?<b>team@hypercerts.org</b></span></div>
+      </div>`),
     },
     blog: {
-      theme: "light", field: "meadow", eyebrow: "Blog", url: "hypercerts.org/blog", size: 64,
+      theme: "light", field: "meadow", url: "hypercerts.org/blog",
       title: "Updates from the <span>Hypercerts Foundation</span>",
-      lead: "Protocol development, the infrastructure around it, and the people already funding work with it.",
-      /* the latest posts when the card was made */
-      visual: `<div class="posts">
-        <div class="post"><div class="k">Dec 3, 2026</div><div class="t">Ma Earth Interview with Holke: You Can't Vibe Code Trust</div></div>
-        <div class="post"><div class="k">Nov 18, 2026</div><div class="t">Share data with each other, keep control of your own</div></div>
-        <div class="post"><div class="k">Sep 18, 2026</div><div class="t">Every donation a trust signal: how Ma Earth funded 201 regenerative projects</div></div>
-      </div>`,
+      /* the latest posts when the card was made, the two newest in the middle;
+         titles exactly as published */
+      visual:
+        at("mid", 302, 440, `<div class="rows">
+          <div class="rec"><div class="k">Dec 3, 2026</div><div class="line">Ma Earth Interview with Holke: You Can't Vibe Code Trust</div></div>
+          <div class="rec"><div class="k">Nov 18, 2026</div><div class="line">Share data with each other, keep control of your own</div></div></div>`) +
+        at("l", 342, 262, `<div class="rec"><div class="k">Apr 10, 2026</div><div class="line">Hypercerts @ATmosphereConf 2026: AT Protocol as an Open, Social Context Layer for Resource Allocation</div></div>`) +
+        at("r", 398, 262, `<div class="rec"><div class="k">Sep 18, 2026</div><div class="line">Every donation a trust signal: how Ma Earth funded 201 regenerative projects</div></div>`),
     },
   };
 
@@ -202,15 +278,14 @@
   const card = document.getElementById("card");
   card.classList.add(p.theme);
   card.style.background = FIELDS[p.field];
+  if (p.scrim) document.querySelector(".scrim").style.background = p.scrim;
   document.getElementById("logo").src =
     p.theme === "dark" ? "../public/brand/hypercerts/logo-horizontal-inverted.svg" : "../public/brand/hypercerts/logo-horizontal.svg";
-  const eyebrow = document.getElementById("eyebrow");
-  if (p.eyebrow) eyebrow.textContent = p.eyebrow; else eyebrow.remove();
   const title = document.getElementById("title");
   title.innerHTML = p.title;
   if (p.size) title.style.fontSize = p.size + "px";
-  const lead = document.getElementById("lead");
-  if (p.lead) lead.textContent = p.lead; else lead.remove();
+  if (p.headTop) document.querySelector(".head").style.top = p.headTop + "px";
+  if (p.logoTop) document.getElementById("logo").style.top = p.logoTop + "px";
   document.getElementById("url").textContent = p.url;
   document.getElementById("visual").outerHTML = p.visual;
   window.PAGE_IDS = Object.keys(PAGES);
