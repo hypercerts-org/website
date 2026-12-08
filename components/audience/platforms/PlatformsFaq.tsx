@@ -22,7 +22,7 @@ export const platformsFaq: FaqItem[] = [
   },
   {
     q: "Our members won't sign up for another account.",
-    a: "They don't have to. We can create accounts for your members in bulk, from data you already hold. Members taking over those accounts themselves is planned. Anyone who signs in uses an email and a one-time code, with no password.",
+    a: "They don't have to. We can create accounts for your members in bulk, from data you already hold. Anyone who signs in uses an email and a one-time code, with no password.",
   },
   {
     q: "Do our users have to see Hypercerts or Certified?",

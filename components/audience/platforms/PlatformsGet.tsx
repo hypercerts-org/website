@@ -198,7 +198,6 @@ const tiles: Tile[] = [
   {
     t: "Accounts for your members, in bulk",
     b: "We can create accounts from data you already hold, so members are on the network before they click anything.",
-    note: "Members taking over those accounts themselves is planned.",
     v: <Bulk />,
     span: "lg:col-span-4",
   },
