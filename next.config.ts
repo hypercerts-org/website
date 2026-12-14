@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 import { ogImage, ogImagePath, ogPages, retiredOgDates, retiredOgImages } from "./lib/metadata";
 
+const plausibleScriptUrl =
+  process.env.PLAUSIBLE_SCRIPT_URL?.trim() ||
+  "https://analytics.hypercerts.org/js/pa-pFvO8JgbJF6VbrVFUa7wv.js";
+const plausibleOrigin = new URL(plausibleScriptUrl).origin;
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -59,6 +64,18 @@ const nextConfig: NextConfig = {
           permanent: false,
         })),
       ),
+    ];
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/m/s.js",
+        destination: plausibleScriptUrl,
+      },
+      {
+        source: "/m/e",
+        destination: `${plausibleOrigin}/api/event`,
+      },
     ];
   },
 };

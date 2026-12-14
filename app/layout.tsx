@@ -87,6 +87,12 @@ const orgJsonLd = {
   ],
 };
 
+const plausibleInitScript =
+  'window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({endpoint:"/m/e"});';
+
+const analyticsEnabled =
+  process.env.VERCEL_ENV === "production" || Boolean(process.env.PLAUSIBLE_SCRIPT_URL?.trim());
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -106,6 +112,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(orgJsonLd) }}
         />
+        {analyticsEnabled && (
+          <>
+            <script async src="/m/s.js" />
+            <script dangerouslySetInnerHTML={{ __html: plausibleInitScript }} />
+          </>
+        )}
       </head>
       <body className="min-h-svh">
         <a
