@@ -10,6 +10,7 @@ import { Proof } from "@/components/home/Proof";
 import { Records } from "@/components/home/Records";
 import { Router } from "@/components/home/Router";
 import { WhyNow } from "@/components/home/WhyNow";
+import { serializeJsonLd } from "@/lib/jsonLd";
 import { blogFeed } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
 
@@ -39,7 +40,7 @@ const pageJsonLd = {
 export default function Home() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(pageJsonLd) }} />
       <Hero />
       <Router />
       <Problem />

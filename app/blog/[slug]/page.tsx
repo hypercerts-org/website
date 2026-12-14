@@ -6,6 +6,7 @@ import { PostCover } from "@/components/blog/PostCover";
 import { formatDate } from "@/components/home/Latest";
 import { ArrowRight, Button } from "@/components/ui/Button";
 import { fetchBlogPost, fetchBlogPosts } from "@/lib/blog";
+import { serializeJsonLd } from "@/lib/jsonLd";
 import { blogFeed, openGraphBase, sharedTwitter } from "@/lib/metadata";
 import { links, siteUrl } from "@/lib/site";
 
@@ -111,7 +112,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
       <article className="frame mt-[var(--gutter)]" aria-labelledby="post-title">
         <div className="panel px-[var(--pad)] pb-[calc(var(--pad)*1.5)] pt-[var(--pad)]">

@@ -36,10 +36,18 @@ Next.js 16.5 (App Router, `cacheComponents`), React 19, Tailwind CSS 4. Next.js 
 | Variable | Used by |
 |---|---|
 | `RESEND_API_KEY` | Contact form delivery |
-| `RESEND_FROM_EMAIL` | Sender for contact emails |
+| `RESEND_FROM_EMAIL` | Sender for contact emails. Defaults to `Hypercerts <no-reply@hypercerts.org>`; in production, use a subdomain verified in Resend, such as `no-reply@notify.hypercerts.org`, so mail the public can trigger doesn't share a sender with the main domain |
 | `CONTACT_TO_EMAIL` | Inbox that receives contact messages |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis, set by the Vercel Marketplace integration. Holds only the daily count of confirmations. Without them (local development) there is no daily cap |
+| `CONTACT_CONFIRMATION_DAILY_CAP` | Most confirmations the whole site sends per UTC day. Defaults to `100` |
 
-The contact endpoint relies on a Vercel Firewall rate limit for `/api/contact`; recreate it on a new project.
+The contact form mails the team, with the visitor's address as `Reply-To`, and sends the visitor a fixed-text confirmation that repeats nothing they typed. Anyone can type any address, so the confirmation has three limits:
+
+- **One per mailbox per 24 hours:** a Resend idempotency key per mailbox, with letter case, `+tag` and Gmail dots folded.
+- **Only for visitors [Vercel BotID](https://vercel.com/docs/botid) passes:** an invisible check in the browser (`instrumentation-client.ts`). Other requests still reach the team, marked `[Flagged as automated]`. BotID's server check needs the project's OIDC token setting.
+- **A daily cap across the site:** past it, messages still reach the team without a confirmation.
+
+The endpoint also relies on a Vercel Firewall rate limit for `/api/contact`; recreate it on a new project.
 
 ## Design
 

@@ -9,6 +9,7 @@ import { PlatformsFoundation } from "@/components/audience/platforms/PlatformsFo
 import { PlatformsGet } from "@/components/audience/platforms/PlatformsGet";
 import { PlatformsHero } from "@/components/audience/platforms/PlatformsHero";
 import { PlatformsPath } from "@/components/audience/platforms/PlatformsPath";
+import { serializeJsonLd } from "@/lib/jsonLd";
 import { pageOpenGraph, sharedTwitter } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
 
@@ -55,7 +56,7 @@ const jsonLd = {
 export default function PlatformsPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <PlatformsHero />
       <PlatformsGet />
       <PlatformsPath />

@@ -4,6 +4,7 @@ import { ContactForm } from "@/components/contact/ContactForm";
 import { ArrowUpRight } from "@/components/ui/Button";
 import { Label } from "@/components/ui/Section";
 import { GradientField } from "@/components/visual/GradientField";
+import { serializeJsonLd } from "@/lib/jsonLd";
 import { pageOpenGraph } from "@/lib/metadata";
 import { links, siteUrl } from "@/lib/site";
 
@@ -136,7 +137,7 @@ const elsewhere = [
 export default function ContactPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }} />
       <p className="sr-only">
         Contact the Hypercerts Foundation to fund, integrate with, or build on Hypercerts. Write to
         team@hypercerts.org, join the Telegram community, or explore the GitHub repositories.
