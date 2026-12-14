@@ -294,6 +294,9 @@ html:not(.reveal-ready) .reveal {
   html {
     scroll-behavior: auto;
   }
+  .prose-hc .hc-box-toggle {
+    transition: none;
+  }
 }
 
 /* ---------- Prose (blog + long-form) ---------- */
@@ -365,6 +368,95 @@ html:not(.reveal-ready) .reveal {
   border-left: 2px solid var(--color-accent);
   padding-left: 1.1em;
   color: var(--color-ink-2);
+}
+/* A quote block that ends in "- Name, Organization" (see lib/blog.ts). */
+.prose-hc .hc-quote {
+  border-left: 2px solid var(--color-accent);
+  padding-left: 1.4em;
+  margin-block: 2.4em;
+}
+.prose-hc .hc-quote blockquote {
+  border: 0;
+  padding: 0;
+  color: var(--color-ink);
+}
+.prose-hc .hc-quote p {
+  font-size: clamp(1.35rem, 2.1vw, 1.6rem);
+  line-height: 1.36;
+  letter-spacing: -0.016em;
+  font-weight: 450;
+  /* Hangs the opening quotation mark in the margin. */
+  text-indent: -0.42em;
+}
+.prose-hc .hc-quote figcaption {
+  margin-top: 1.1em;
+  color: var(--color-ink-2);
+}
+/* A page card (see lib/blog.ts): a box that shows its title and opens on
+   click. */
+.prose-hc .hc-box {
+  margin-top: 2.4em;
+  border-radius: var(--radius-card);
+  background: var(--color-canvas);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.prose-hc .hc-box summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2em;
+  padding: 1.35em 1.6em 1.4em 1.9em;
+  border-radius: var(--radius-card);
+  list-style: none;
+  cursor: pointer;
+}
+.prose-hc .hc-box summary::-webkit-details-marker {
+  display: none;
+}
+.prose-hc .hc-box summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.prose-hc .hc-box-label {
+  display: block;
+  margin-bottom: 0.35em;
+  color: var(--color-accent);
+}
+.prose-hc .hc-box summary h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  font-weight: 500;
+}
+.prose-hc .hc-box-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: var(--color-panel);
+  transition:
+    transform 0.35s var(--ease-soft),
+    background-color 0.2s;
+}
+.prose-hc .hc-box summary:hover .hc-box-toggle {
+  background: var(--color-accent-soft);
+}
+/* The plus turns into a close mark while the box is open. */
+.prose-hc .hc-box[open] .hc-box-toggle {
+  transform: rotate(45deg);
+}
+.prose-hc .hc-box-body {
+  padding: 0 1.9em 1.8em;
+}
+.prose-hc .hc-box-body > * + * {
+  margin-top: 0.85em;
+}
+.prose-hc .hc-box + h2 {
+  margin-top: 2em;
 }
 .prose-hc img {
   border-radius: var(--radius-card);
