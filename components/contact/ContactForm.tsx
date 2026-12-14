@@ -72,14 +72,18 @@ export function ContactForm() {
         } else if (typeof result?.message === "string") {
           msg = result.message;
         }
-        throw new Error(msg);
+        setError(msg);
+        setState("error");
+        return;
       }
 
       form.reset();
       setTopic("");
       setState("success");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : FALLBACK_ERROR);
+    } catch {
+      // The request never got an answer: the network failed, or a blocker
+      // stopped the bot check's script, which then refuses the request.
+      setError(FALLBACK_ERROR);
       setState("error");
     }
   }
@@ -96,8 +100,8 @@ export function ContactForm() {
             Thank you. <span className="tone-2">We&rsquo;ll be in touch</span>
           </p>
           <p className="t-body mt-6 max-w-[40ch] text-ink-2">
-            Your note is on its way to the Hypercerts team. A confirmation is on its way to your inbox
-            too.
+            Your note is on its way to the Hypercerts team. If it&rsquo;s your first message today, a
+            confirmation is on its way to your inbox too.
           </p>
         </div>
         <button
@@ -207,7 +211,11 @@ export function ContactForm() {
           tabIndex={-1}
           className="mt-5 scroll-mt-24 rounded-[12px] bg-[#fbeee9] px-4 py-3 text-[0.95rem] text-[#a3331a] outline-none"
         >
-          {error}
+          {error} You can also email us at{" "}
+          <a href="mailto:team@hypercerts.org" className="underline underline-offset-4">
+            team@hypercerts.org
+          </a>
+          .
         </p>
       ) : null}
 

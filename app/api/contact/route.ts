@@ -272,7 +272,15 @@ export async function POST(request: NextRequest) {
         },
         { idempotencyKey: `contact-confirmation/${mailboxKey(email)}` },
       );
-      if (confirmationError) {
+      // Resend refuses a reused key when the address was spelled differently
+      // (Alice@ and alice+x@ share a key), or while the first send is still
+      // running. Both mean the mailbox already has its confirmation.
+      if (
+        confirmationError?.name === "invalid_idempotent_request" ||
+        confirmationError?.name === "concurrent_idempotent_requests"
+      ) {
+        console.info("[contact] mailbox already confirmed in the last 24 hours");
+      } else if (confirmationError) {
         console.error("[contact] confirmation email failed", confirmationError);
       }
     });
