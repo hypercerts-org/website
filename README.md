@@ -48,3 +48,10 @@ See [`DESIGN.md`](./DESIGN.md) for the system: panels on a warm canvas, one type
 ## Blog
 
 Posts are read from the Foundation's AT Protocol repository (`site.standard.document` records published with Leaflet) and cached with `"use cache"` (`cacheLife("minutes")`, tag `blog`). Publishing on Leaflet is enough; there is nothing to deploy.
+
+`lib/blog.ts` turns Leaflet's blocks into HTML. Two blocks have a house style:
+
+- **Quote:** a quote written as `"Quote." - Name, Organization` becomes a pull quote with the name as its caption. Any other quote stays a plain quote.
+- **Page card:** the page it opens is shown where the card sits, as a box that opens on click. The page's first line is the box's title; in `Remind me: What is Hypercerts?`, "Remind me" becomes a small label above the heading.
+
+`pnpm test` runs the renderer's tests.
