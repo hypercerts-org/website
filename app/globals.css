@@ -294,9 +294,6 @@ html:not(.reveal-ready) .reveal {
   html {
     scroll-behavior: auto;
   }
-  .prose-hc .hc-box-toggle {
-    transition: none;
-  }
 }
 
 /* ---------- Prose (blog + long-form) ---------- */
@@ -421,6 +418,7 @@ html:not(.reveal-ready) .reveal {
 .prose-hc .hc-box-label {
   display: block;
   margin-bottom: 0.35em;
+  font-weight: 400;
   color: var(--color-accent);
 }
 .prose-hc .hc-box summary h2 {
@@ -457,6 +455,11 @@ html:not(.reveal-ready) .reveal {
 }
 .prose-hc .hc-box + h2 {
   margin-top: 2em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .prose-hc .hc-box-toggle {
+    transition: none;
+  }
 }
 .prose-hc img {
   border-radius: var(--radius-card);

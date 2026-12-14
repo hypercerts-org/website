@@ -166,6 +166,18 @@ interface Page {
 const BOX_TOGGLE_ICON =
   '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 1.5v11M1.5 7h11"/></svg>';
 
+const utf8Length = (s: string) => new TextEncoder().encode(s).length;
+
+/* Facets count UTF-8 bytes from the start of the whole text. This re-bases
+   them on a part of it that starts `offset` bytes in; applyFacets drops what
+   falls outside the part. */
+function shiftFacets(facets: Facet[] | undefined, offset: number): Facet[] | undefined {
+  return facets?.map((facet) => ({
+    ...facet,
+    index: { byteStart: facet.index.byteStart - offset, byteEnd: facet.index.byteEnd - offset },
+  }));
+}
+
 function renderBlock(block: Block): string {
   switch (block.$type) {
     case "pub.leaflet.blocks.text": {
@@ -175,21 +187,15 @@ function renderBlock(block: Block): string {
     case "pub.leaflet.blocks.blockquote": {
       const text = block.plaintext ?? "";
       // `"Quote." - Name, Organization` is a pull quote: the quotation marks
-      // are set here, and the name goes in a caption.
-      const attributed = text.match(/^["“]([\s\S]+)["”]\s+[-–—]\s+(\S[\s\S]*)$/);
+      // are set here, and the name, one short line, goes in a caption.
+      const attributed = text.match(/^["“]([\s\S]+)["”]\s+[-–—]\s+(\S[^\n]{0,79})$/);
       if (!attributed) {
         return `<blockquote><p>${applyFacets(text, block.facets)}</p></blockquote>`;
       }
-      // Facets count bytes from the start, so move them past the opening mark.
-      const shift = new TextEncoder().encode(text[0]).length;
-      const facets = block.facets?.map((facet) => ({
-        ...facet,
-        index: {
-          byteStart: facet.index.byteStart - shift,
-          byteEnd: facet.index.byteEnd - shift,
-        },
-      }));
-      return `<figure class="hc-quote"><blockquote><p>“${applyFacets(attributed[1], facets)}”</p></blockquote><figcaption class="t-label">${escapeHtml(attributed[2].trim())}</figcaption></figure>`;
+      const [, quote, name] = attributed;
+      const quoteHtml = applyFacets(quote, shiftFacets(block.facets, utf8Length(text[0])));
+      const nameHtml = applyFacets(name, shiftFacets(block.facets, utf8Length(text.slice(0, -name.length))));
+      return `<figure class="hc-quote"><blockquote><p>“${quoteHtml}”</p></blockquote><figcaption class="t-label">${nameHtml}</figcaption></figure>`;
     }
     case "pub.leaflet.blocks.header": {
       const level = Math.max(1, Math.min(6, Math.floor(Number(block.level) || 2)));
@@ -259,7 +265,7 @@ function renderBlock(block: Block): string {
    box that opens on click, and never on its own. */
 export function renderBlocks(pages: Page[]): string {
   const byId = new Map<string | undefined, Page>(pages.map((page) => [page.id, page]));
-  const shown = new Set<Page>(pages.slice(0, 1));
+  const shown = new Set<string | undefined>([pages[0]?.id]);
 
   function renderList(entries: { block: Block }[] = []): string {
     return entries
@@ -275,20 +281,27 @@ export function renderBlocks(pages: Page[]): string {
   function renderPageCard(page?: Page): string {
     // Skip a missing page, and one already shown, so a card that links back
     // up cannot loop.
-    if (!page || shown.has(page)) return "";
-    shown.add(page);
+    if (!page || shown.has(page.id)) return "";
+    shown.add(page.id);
 
     // The page's first line is the box's title. In "Remind me: What is …",
-    // "Remind me" becomes a small label above the heading.
+    // "Remind me" becomes a small label above the heading. A page without a
+    // title line is shown inline, and so is one whose title has a link,
+    // because the link would sit inside the box's toggle.
     const [first, ...rest] = page.blocks ?? [];
     const title = first && ["pub.leaflet.blocks.header", "pub.leaflet.blocks.text"].includes(first.block.$type)
       ? (first.block.plaintext ?? "").trim()
       : "";
-    if (!title) return renderList(page.blocks);
+    const titleHasLink = first?.block.facets?.some((facet) =>
+      facet.features.some((feature) => feature.$type === "pub.leaflet.richtext.facet#link")
+    );
+    if (!title || titleHasLink) return renderList(page.blocks);
     const split = title.match(/^([^:\n]{1,30}):\s+(\S[\s\S]*)$/);
-    const label = split ? `<span class="t-label hc-box-label">${escapeHtml(split[1])}</span>` : "";
+    const label = split
+      ? `<span class="t-label hc-box-label">${escapeHtml(split[1])}<span class="sr-only">:</span></span>`
+      : "";
     const heading = escapeHtml(split ? split[2] : title);
-    return `<details class="hc-box"><summary><span class="hc-box-head">${label}<h2>${heading}</h2></span><span class="hc-box-toggle" aria-hidden="true">${BOX_TOGGLE_ICON}</span></summary><div class="hc-box-body">${renderList(rest)}</div></details>`;
+    return `<details class="hc-box"><summary><h2>${label}${heading}</h2><span class="hc-box-toggle" aria-hidden="true">${BOX_TOGGLE_ICON}</span></summary><div class="hc-box-body">${renderList(rest)}</div></details>`;
   }
 
   return renderList(pages[0]?.blocks);
