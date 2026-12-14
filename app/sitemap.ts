@@ -1,50 +1,42 @@
 import type { MetadataRoute } from "next";
 import { fetchBlogPosts } from "@/lib/blog";
+import { siteUrl } from "@/lib/site";
+
+type Entry = MetadataRoute.Sitemap[number];
+
+/* Static pages have no reliable change date, and a lastModified that is
+   always "now" teaches search engines to ignore the field. */
+const pages: Entry[] = [
+  { url: siteUrl, changeFrequency: "weekly", priority: 1 },
+  { url: `${siteUrl}/vision`, changeFrequency: "monthly", priority: 0.9 },
+  { url: `${siteUrl}/protocol`, changeFrequency: "monthly", priority: 0.9 },
+  { url: `${siteUrl}/funders`, changeFrequency: "monthly", priority: 0.8 },
+  { url: `${siteUrl}/platforms`, changeFrequency: "monthly", priority: 0.8 },
+  { url: `${siteUrl}/about`, changeFrequency: "monthly", priority: 0.7 },
+  { url: `${siteUrl}/contact`, changeFrequency: "monthly", priority: 0.6 },
+  { url: `${siteUrl}/privacy`, changeFrequency: "yearly", priority: 0.3 },
+  { url: `${siteUrl}/terms`, changeFrequency: "yearly", priority: 0.3 },
+  { url: `${siteUrl}/imprint`, changeFrequency: "yearly", priority: 0.2 },
+];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  /* No try/catch: at runtime a failed fetch throws, so the last good
+     sitemap is kept (see lib/blog.ts). */
   const posts = await fetchBlogPosts();
 
-  const blogEntries = posts.map((post) => ({
-    url: `https://hypercerts.org/blog/${post.slug}`,
+  const blog: Entry = {
+    url: `${siteUrl}/blog`,
+    ...(posts[0] && { lastModified: new Date(posts[0].pubDate) }),
+    changeFrequency: "daily",
+    priority: 0.8,
+  };
+
+  const postEntries: Entry[] = posts.map((post) => ({
+    url: `${siteUrl}/blog/${post.slug}`,
     lastModified: new Date(post.pubDate),
-    changeFrequency: "monthly" as const,
+    changeFrequency: "monthly",
     priority: 0.7,
   }));
 
-  /* Static pages have no reliable change date, and a lastModified that is
-     always "now" teaches search engines to ignore the field. */
-  return [
-    {
-      url: "https://hypercerts.org",
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: "https://hypercerts.org/blog",
-      ...(posts[0] && { lastModified: new Date(posts[0].pubDate) }),
-      changeFrequency: "daily",
-      priority: 0.8,
-    },
-    {
-      url: "https://hypercerts.org/about",
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: "https://hypercerts.org/contact",
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: "https://hypercerts.org/privacy",
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: "https://hypercerts.org/terms",
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    ...blogEntries,
-  ];
+  return [...pages.slice(0, 6), blog, ...pages.slice(6), ...postEntries];
 }

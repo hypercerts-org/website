@@ -1,43 +1,51 @@
 import type { NextConfig } from "next";
-import { ogImage, retiredOgImages } from "./lib/metadata";
+import { ogImage, ogImagePath, ogPages, retiredOgDates, retiredOgImages } from "./lib/metadata";
+
+const plausibleScriptUrl =
+  process.env.PLAUSIBLE_SCRIPT_URL?.trim() ||
+  "https://analytics.hypercerts.org/js/pa-pFvO8JgbJF6VbrVFUa7wv.js";
+const plausibleOrigin = new URL(plausibleScriptUrl).origin;
 
 const nextConfig: NextConfig = {
-  // Files the blog preview cards read at runtime. Next doesn't reliably
+  cacheComponents: true,
+  partialPrefetching: true,
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+  // Fonts the blog preview cards read at runtime. Next doesn't reliably
   // trace them on its own, and without them cards can't regenerate on
   // Vercel. ("[slug]" would be a character class in a glob, hence "*".)
   outputFileTracingIncludes: {
-    "/blog/*/opengraph-image": [
-      "./assets/fonts/*.ttf",
-      "./public/img/guilloche_02_top.svg",
-      "./public/img/hypercerts_logo_horizontal.svg",
-    ],
+    "/blog/*/opengraph-image": ["./assets/fonts/*.ttf"],
   },
   images: {
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "hypercerts.org",
-      },
-      {
-        protocol: "https",
-        hostname: "app.hypercerts.org",
-      },
-      {
-        protocol: "https",
-        hostname: "lionsmane.us-east.host.bsky.network",
-      },
+      { protocol: "https", hostname: "hypercerts.org" },
+      { protocol: "https", hostname: "app.hypercerts.org" },
+      // The PDS that holds the blog: covers and inline images.
+      { protocol: "https", hostname: "lionsmane.us-east.host.bsky.network" },
     ],
   },
   async redirects() {
     return [
-      // The bare /docs URL (and any explicit-trailing-slash variant)
-      // resolves directly to the new docs site. Sub-paths like
-      // /docs/guide/start still fall through to the catch-all at
-      // `app/docs/[[...slug]]/page.tsx`, which renders the "moved"
-      // notice with a link to the equivalent path on docs.
+      // The bare /docs URL goes straight to the docs site. Deeper paths
+      // (/docs/guide/start and friends) fall through to
+      // app/docs/[[...slug]]/page.tsx, which explains the move and links
+      // to the same path on docs.hypercerts.org.
       {
         source: "/docs",
         destination: "https://docs.hypercerts.org",
+        permanent: true,
+      },
+      // The Ma Earth case study moved from a page to a blog post.
+      {
+        source: "/case-studies/ma-earth",
+        destination: "/blog/3mvru46xfus2r",
         permanent: true,
       },
       // Earlier preview cards go to the current one. Temporary, because
@@ -48,6 +56,26 @@ const nextConfig: NextConfig = {
         destination: ogImage.url,
         permanent: false,
       })),
+      // Each page's cards from earlier dates go to its current card.
+      ...retiredOgDates.flatMap((date) =>
+        ogPages.map((page) => ({
+          source: ogImagePath(page, date),
+          destination: ogImagePath(page),
+          permanent: false,
+        })),
+      ),
+    ];
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/m/s.js",
+        destination: plausibleScriptUrl,
+      },
+      {
+        source: "/m/e",
+        destination: `${plausibleOrigin}/api/event`,
+      },
     ];
   },
 };

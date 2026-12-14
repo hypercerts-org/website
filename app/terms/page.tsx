@@ -1,9 +1,18 @@
+import type { Metadata } from "next";
+import { LegalPage } from "@/components/legal/LegalPage";
+import { CERTIFIED_TERMS_URL, Mail, NetworkServicesList } from "@/components/legal/foundation";
 import { sharedOpenGraph } from "@/lib/metadata";
 
-const description =
-  "The terms that govern your use of hypercerts.org, hypercerts.xyz, and the Hypercerts services.";
+/* Draft for legal review, December 2026. It replaces the v1 terms, which
+   covered minting and trading hypercerts on blockchains. Passages marked
+   "Certified §n" in the comments below are copied from certified.app's Terms
+   of Service word for word, including the governing law; keep them identical
+   on both sites. Change the substance only with legal review. */
 
-export const metadata = {
+const description =
+  "The terms for using hypercerts.org, docs.hypercerts.org and the Hypercerts network services.";
+
+export const metadata: Metadata = {
   title: "Terms of Use",
   description,
   alternates: { canonical: "/terms" },
@@ -15,375 +24,378 @@ export const metadata = {
   },
 };
 
+const sections = [
+  { id: "about-these-terms", label: "About these Terms" },
+  { id: "agreement", label: "Agreement to these Terms" },
+  { id: "network-services", label: "The Network Services" },
+  { id: "open-licences", label: "Protocol, software, and documentation" },
+  { id: "intellectual-property", label: "Intellectual property" },
+  { id: "acceptable-use", label: "Acceptable use" },
+  { id: "availability", label: "Availability, modification, and discontinuation" },
+  { id: "third-party-services", label: "Third-party services" },
+  { id: "feedback", label: "Feedback" },
+  { id: "disclaimer-of-warranties", label: "Disclaimer of warranties" },
+  { id: "limitation-of-liability", label: "Limitation of liability" },
+  { id: "indemnification", label: "Indemnification" },
+  { id: "consumer-protections", label: "Consumer protections" },
+  { id: "validity-and-waiver", label: "Validity and waiver" },
+  { id: "changes", label: "Changes to these Terms" },
+  { id: "transfer-of-rights", label: "Transfer of rights" },
+  { id: "governing-law", label: "Governing law" },
+  { id: "entire-agreement", label: "Entire agreement" },
+  { id: "contact", label: "Contact" },
+];
+
 export default function TermsPage() {
   return (
-    <main id="main-content" tabIndex={-1} className="bg-white py-24 md:py-32 outline-none">
-      <article className="max-w-3xl mx-auto px-6 font-body text-brand-black">
-        <h1 className="font-display text-[36px] sm:text-[48px] md:text-display-2 leading-[1] tracking-[-0.02em] mb-12">
-          Terms of Use
-        </h1>
+    <LegalPage
+      title="Terms of Use"
+      sections={sections}
+      note={<>Last updated: December 7, 2026</>}
+    >
+      <section>
+        <h2 id="about-these-terms">1. About these Terms</h2>
+        <p>
+          These Terms of Use govern your use of the websites hypercerts.org and
+          docs.hypercerts.org (the &ldquo;Websites&rdquo;) and of the network services described
+          in Section 3 (the &ldquo;Network Services&rdquo;; together with the Websites, the
+          &ldquo;services&rdquo;).
+        </p>
+        {/* Certified §1, first sentence, with "Certified is operated by" as
+            "The services are operated by" */}
+        <p>
+          The services are operated by the Hypercerts Foundation (&ldquo;Hypercerts
+          Foundation&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;), a Delaware
+          nonstock corporation that develops and maintains open infrastructure for the
+          hypercerts ecosystem.
+        </p>
+        <p>
+          Certified, the account service at certified.app and certified.one, is also operated by
+          the Hypercerts Foundation and has its own{" "}
+          <a href={CERTIFIED_TERMS_URL}>Terms of Service</a>. These Terms do not cover it.
+        </p>
+      </section>
 
-        <div className="space-y-8 text-body-lg text-ui-grey-dark leading-relaxed">
-          <section>
-            <h2 className="font-display text-heading-4 text-brand-black mb-4">
-              1. Introduction
-            </h2>
-            <p className="mb-4">
-              The following terms and conditions govern the access and use of the
-              hypercerts.org and hypercerts.xyz websites (the
-              &ldquo;Websites&rdquo;), APIs, and any content, live support,
-              products, software, tools, features, or functionalities provided on
-              or in connection with our services; including without limitation
-              using our services to view, explore, help display and create
-              hypercerts, and using our tools, at your own discretion, to connect
-              directly with others to mint, purchase, sell, or transfer
-              hypercerts on public blockchains (collectively, the
-              &ldquo;Service&rdquo;), including using code available within the
-              repositories of https://github.com/hypercerts-org.
-              &ldquo;Hypercerts&rdquo; in these Terms means a digital token or
-              similar digital item implemented on a blockchain, which uses smart
-              contracts to link to or otherwise be associated with certain
-              content or data.
-            </p>
-            <p className="mb-4">
-              For purposes of these Terms, &ldquo;user&rdquo;, &ldquo;you&rdquo;,
-              and &ldquo;your&rdquo; mean you as the user of the Service. If you
-              use the Service on behalf of a company or other entity then
-              &ldquo;you&rdquo; includes you and that entity, and you represent
-              and warrant that (a) you are an authorized representative of the
-              entity with the authority to bind the entity to these Terms, and
-              (b) you agree to these Terms on the entity&rsquo;s behalf.
-            </p>
-            <p className="mb-4">
-              Please read these terms carefully. If you don&rsquo;t agree to all
-              of these terms and conditions (&ldquo;Terms&rdquo; or
-              &ldquo;TOS&rdquo;), you are prohibited from using or accessing
-              these Websites or using the Service.
-            </p>
-            <p>
-              The Hypercerts Foundation (&ldquo;we,&rdquo; &ldquo;us&rdquo;) may
-              make changes to these Terms from time to time. Your continued use
-              of or access to the Websites or the Service following the posting
-              of any changes to the Terms constitutes acceptance of those
-              changes. If you don&rsquo;t agree to these revisions, you should
-              stop using the Websites and Service.
-            </p>
-          </section>
+      <section>
+        <h2 id="agreement">2. Agreement to these Terms</h2>
+        <p>
+          By using the services, you agree to these Terms. If you do not agree to these Terms,
+          you may not use the services.
+        </p>
+        <p>
+          If you use the services on behalf of an organization, you confirm that you are
+          authorized to agree to these Terms for it.
+        </p>
+        <p>
+          You must be at least 16 years old to use the Network Services or to contact us through
+          the contact form.
+        </p>
+      </section>
 
-          <section>
-            <h2 className="font-display text-heading-4 text-brand-black mb-4">
-              2. Accessing the Service
-            </h2>
-            <p className="mb-4">
-              Hypercerts constitute an experimental, discretionary platform to
-              incentivize funding of public goods &ndash; this is not a
-              competition. You acknowledge that, at this time, hypercerts are
-              non-transferrable and cannot be traded for value.
-            </p>
-            <p className="mb-4">
-              We may discontinue providing the Service at any time, and there is
-              no guarantee that your use of the Service will result in any
-              reward. If you become eligible for a reward or payment, you may
-              need to provide us with additional information and/or agree to
-              additional terms and conditions. The offer or payment of any reward
-              through the Service does not constitute an offer of employment or
-              any similar legal relationship between you and any other entity,
-              including us.
-            </p>
-            <p className="mb-4">
-              You are responsible for any expenses that may become due because of
-              your use of the Service, including in connection with accepting or
-              receiving a reward. Your receipt and use of any reward payment may
-              have significant tax consequences, and you are solely responsible
-              for any taxes due as a result of any reward / payment. You also
-              acknowledge that it&rsquo;s your obligation, if you so desire, to
-              seek independent counsel to determine the full extent of your tax
-              liability under applicable laws and regulations. Nothing on the
-              Websites or within the Service constitutes tax advice.
-            </p>
-            <p className="mb-4">
-              For its Service, the Hypercerts Foundation may receive certain
-              fees. The Hypercerts Foundation does not set, collect, or determine
-              other applicable costs, fees, and expenses associated with buying
-              and selling a hypercert, including but not limited to any creator
-              earnings, gas, or transaction fees. These costs, fees, and expenses
-              are paid directly to the seller, creator, payment processor,
-              blockchain validator, or other third party, as applicable. Because
-              these costs, fees, and expenses are not collected by the Hypercerts
-              Foundation, it cannot refund them.
-            </p>
-            <p className="mb-4">
-              You also represent and warrant that you will comply with all
-              applicable laws (e.g., local, state, federal and other laws) in
-              connection with using the Service.
-            </p>
-            <p>
-              If you are on any U.S. or E.U. sanctions list, or residing in any
-              U.S. or E.U.-sanctioned region, you may not use the Websites or
-              Service and will not be eligible for any reward or payment.
-            </p>
-          </section>
+      <section>
+        <h2 id="network-services">3. The Network Services</h2>
+        <p>
+          We run network services that make public Hypercerts and Certified records easier to
+          find and use:
+        </p>
+        <NetworkServicesList />
+        <p>
+          They serve public data, need no account, and are free of charge. Some features, such
+          as downloads from the Jetstream archive, need a key from us. We decide who receives a
+          key and can revoke it.
+        </p>
+        <p>
+          The records the Network Services serve are published by their authors, who are
+          responsible for them. The Hypercerts Foundation does not create, check, or endorse
+          them.
+        </p>
+        <p>
+          Do not rely on records or labels alone when you decide on funding or anything else of
+          consequence.
+        </p>
+        {/* Certified §2, paragraphs 1, 2 and 4, with "Certified" as
+            "Hypercerts" in the first */}
+        <p>
+          Hypercerts is part of an evolving technical ecosystem built on the AT Protocol, an open
+          and developing standard.
+        </p>
+        <p>
+          Features, interoperability, and functionality may change as the protocol evolves. The
+          Hypercerts Foundation does not guarantee that the services will remain compatible with
+          all future versions or implementations of the protocol.
+        </p>
+        <p>
+          The Hypercerts Foundation is not a party to any agreements, interactions, or
+          transactions between users or between users and third-party applications.
+        </p>
+      </section>
 
-          <section>
-            <h2 className="font-display text-heading-4 text-brand-black mb-4">
-              3. Creation of hypercerts
-            </h2>
-            <p className="mb-4">
-              If you use the Websites or Service to create or mint hypercerts,
-              you are entirely responsible for all data you send or cause to be
-              sent through the Websites or Service (&ldquo;Content&rdquo;)
-              &ndash; and you&rsquo;re also responsible for any harm resulting
-              from that Content.
-            </p>
-            <p className="mb-4">
-              For your own protection and the protection of the network &amp;
-              community, you may not use the Websites or Service for activities
-              related to:
-            </p>
-            <ol className="list-decimal pl-6 space-y-3">
-              <li>
-                <strong>Scams and Spam</strong> &ndash; Don&rsquo;t use the
-                Service for fraudulent, deceptive, or harmful purposes like
-                tricking or misleading users, such as by misrepresenting the
-                nature of a project requiring funding, or by impersonating other
-                people or companies; posting or distributing spam.
-              </li>
-              <li>
-                <strong>Infringing Others&rsquo; Rights</strong> &ndash;
-                Don&rsquo;t use the Service in a way that violates the rights of
-                others, such as copyright, patent, trademark or trade secret
-                rights; third-party licenses; privacy and publicity rights.
-              </li>
-              <li>
-                <strong>Other Harmful and Unlawful Purposes</strong> &ndash;
-                Don&rsquo;t use the Service to issue securities or fractional
-                equity interests; confer rights to any income-generating assets;
-                promote or solicit unlawful services or unlawful obscene
-                material; incite violence or threaten others; promote or
-                distribute child sexual abuse material or content encouraging or
-                inciting terrorism; act in a way that&rsquo;s reasonably likely
-                to cause or increase the risk of harm to any person(s) or
-                group(s).
-              </li>
-            </ol>
-            <p className="mt-4 mb-4">
-              We have the right (but not the obligation) to, in our sole
-              discretion, (i) refuse, remove, or disable any Content or (ii)
-              temporarily or permanently suspend access to the Service if we
-              determine you&rsquo;ve breached the TOS in any way. We will not
-              have any obligation to compensate you if this occurs.
-            </p>
-            <p>
-              All information listed on a hypercert&rsquo;s page, including the
-              names and/or addresses of project contributors you upload, will be
-              publicly available on the Websites. You agree to obtain permission
-              from project contributors before listing their names or addresses
-              within a project.
-            </p>
-          </section>
+      <section>
+        <h2 id="open-licences">4. Protocol, software, and documentation</h2>
+        <p>
+          The Hypercerts lexicons, and the software and documentation in our public repositories
+          at{" "}
+          <a href="https://github.com/hypercerts-org" target="_blank" rel="noopener noreferrer">
+            github.com/hypercerts-org
+          </a>
+          , are published under the open licence stated in each repository. The documentation
+          text on docs.hypercerts.org is licensed under the Creative Commons Attribution 4.0
+          International licence (CC BY 4.0), and its code examples under the MIT or Apache 2.0
+          licence, at your option. These licences do not cover logos, wordmarks, other images, or
+          fonts, and content the documentation imports from other repositories keeps the licence
+          of its source.
+        </p>
+        <p>Nothing in these Terms limits the rights those licences give you.</p>
+      </section>
 
-          <section>
-            <h2 className="font-display text-heading-4 text-brand-black mb-4">
-              4. Intellectual property
-            </h2>
-            <p className="mb-4">
-              Our name, logo, trademarks, and any of our product or service
-              names, logos, and slogans are the intellectual property of the
-              Hypercerts Foundation and may not be copied, imitated or used, in
-              whole or in part, without our prior written permission in each
-              instance.
-            </p>
-            <p className="mb-4">
-              All other third-party trademarks, registered trademarks, and
-              product names mentioned on the Service or contained in the content
-              linked to or associated with any hypercerts displayed on the
-              Service are the property of their respective owners and may not be
-              copied, imitated or used, in whole or in part, without the
-              permission of the applicable intellectual property rights holder.
-            </p>
-            <p>
-              You are solely responsible for the content and metadata associated
-              with hypercerts and digital items you create. You represent and
-              warrant that such content does not contain material subject to
-              copyright, trademark, publicity rights, or other intellectual
-              property rights, unless you have necessary permission or are
-              otherwise legally entitled to post the material, and that the
-              content does not violate any laws.
-            </p>
-          </section>
+      <section>
+        <h2 id="intellectual-property">5. Intellectual property</h2>
+        {/* New wording. It replaces a paragraph from the v1 terms, which were
+            marked CC BY-SA */}
+        <p>
+          The Hypercerts name, logos, and slogans, and the names and logos of our services, belong
+          to the Hypercerts Foundation. You may use the names to refer to Hypercerts and its
+          services accurately. Any other use, and any use of the logos, needs our written
+          permission.
+        </p>
+        <p>
+          Records served by the Network Services belong to their authors. We claim no rights in
+          them.
+        </p>
+        {/* Certified §6, second paragraph, adapted to the Websites */}
+        <p>
+          Except for the open licences described in Section 4, nothing in these Terms grants you
+          any right, title, or interest in the Hypercerts Foundation&apos;s intellectual property.
+        </p>
+      </section>
 
-          <section>
-            <h2 className="font-display text-heading-4 text-brand-black mb-4">
-              5. Peer-to-peer service
-            </h2>
-            <p className="mb-4">
-              The Hypercerts Foundation is not a wallet provider, exchange,
-              broker, dealer, financial institution, payments processor, money
-              services business, or creditor. Hypercerts Foundation provides a
-              peer-to-peer web3 service that helps users discover and directly
-              interact with each other and hypercerts available on public
-              blockchains. We do not have custody or control over the hypercerts
-              or blockchains you are interacting with and we do not execute or
-              effectuate purchases, transfers, or sales of hypercerts. To use our
-              Service, you must use a third-party wallet which allows you to
-              engage in transactions on blockchains.
-            </p>
-            <p>
-              The Hypercerts Foundation is not party to any agreement between any
-              users. You bear full responsibility for verifying the identity,
-              legitimacy, and authenticity of hypercerts that you purchase from
-              third-party sellers using the Service and we make no claims,
-              guarantees, or recommendations about the identity, legitimacy,
-              functionality, or authenticity of users or hypercerts (and any
-              content associated with such hypercerts) visible on the Service.
-            </p>
-          </section>
+      <section>
+        <h2 id="acceptable-use">6. Acceptable use</h2>
+        {/* Certified §7, with "Certified" as "the services". Accounts are
+            left out of the access item and the last paragraph, the storage
+            item is left out, and the last three items are new */}
+        <p>
+          You may use the services only for lawful purposes and in a manner that does not
+          interfere with their operation or stability.
+        </p>
+        <p>You agree not to:</p>
+        <ul>
+          <li>use the services in violation of applicable laws or regulations</li>
+          <li>attempt unauthorized access to infrastructure or systems</li>
+          <li>introduce malware or otherwise disrupt network functionality</li>
+          <li>infringe intellectual property or privacy rights of others</li>
+          <li>generate excessive automated traffic that disrupts or degrades the services</li>
+          <li>conduct denial-of-service attacks or similar infrastructure abuse</li>
+          <li>
+            scrape, crawl, or access infrastructure in a manner that interferes with system
+            performance or stability
+          </li>
+          <li>send spam or bulk messages through the contact form</li>
+          <li>use the services to harass, stalk, or unlawfully profile individuals</li>
+          <li>present labels or records from the services as an endorsement by us</li>
+        </ul>
+        <p>
+          The Hypercerts Foundation may implement technical measures such as rate limiting,
+          automated abuse detection, traffic filtering, or temporary access restrictions in order
+          to protect the stability and security of the services.
+        </p>
+        <p>
+          Where necessary to comply with law or protect infrastructure integrity, the Hypercerts
+          Foundation may restrict access to the services or to certain data, or limit
+          functionality.
+        </p>
+      </section>
 
-          <section>
-            <h2 className="font-display text-heading-4 text-brand-black mb-4">
-              6. Assumption of Risk
-            </h2>
-            <p>
-              By accessing the Service, you accept and acknowledge: The prices of
-              blockchain assets are extremely volatile and we cannot guarantee
-              purchasers will not lose money. Assets available to sell via the
-              Service should not be viewed as investments: their prices are
-              determined by the market and fluctuate considerably. You are solely
-              responsible for determining any taxes that apply to your
-              transactions. The services are non-custodial, such that we do not
-              at any time have custody of the hypercerts owned by our users. We
-              do not store, send, or receive Digital Assets, as they respectively
-              exist on the blockchain. As such, and due to the decentralized
-              nature of the services provided, you are fully responsible for
-              protecting your wallets and assets from any and all potential
-              risks. Our software indexes hypercerts on blockchains as they are
-              created, and we are not responsible for any assets that users may
-              mistakenly or willingly access or purchase through the software.
-              You accept responsibility for any risks associated with purchasing
-              such user-generated content, including (but not limited to) the
-              risk of purchasing counterfeit assets, mislabeled assets, assets
-              that are vulnerable to metadata decay, assets on faulty smart
-              contracts, and assets that may become untransferable.
-            </p>
-          </section>
+      <section>
+        <h2 id="availability">7. Availability, modification, and discontinuation</h2>
+        {/* Certified §12, with "Certified services" as "The services"; the
+            notice goes to the documentation, since there are no accounts */}
+        <p>The services are provided on a best-effort basis.</p>
+        <p>
+          Maintenance, system updates, or security work may result in temporary interruptions.
+        </p>
+        <p>
+          The Hypercerts Foundation may modify, suspend, or discontinue all or part of the
+          services at any time. Where reasonably possible, we will announce material changes or
+          discontinuation of a Network Service in advance on docs.hypercerts.org.
+        </p>
+      </section>
 
-          <section>
-            <h2 className="font-display text-heading-4 text-brand-black mb-4">
-              7. Disclaimer of Warranties
-            </h2>
-            <p className="mb-4">
-              The Service is provided &ldquo;as is&rdquo; without any express or
-              implied warranties such as the warranties of merchantability,
-              fitness for a particular purpose and non-infringement. We
-              don&rsquo;t make any warranty that the Service will be error-free
-              or reliable, or that you&rsquo;ll have continuous, uninterrupted
-              access to the Service.
-            </p>
-            <p className="mb-4">
-              You understand that you use the Service at your own discretion and
-              risk. You also understand and agree that you may incur transaction
-              fees when interacting with blockchains via our Service.
-            </p>
-            <p>
-              We have not reviewed &ndash; and cannot review &ndash; all of the
-              third-party websites and webpages to which our websites link, or
-              third-party websites that link to our websites. We do not have any
-              control over those third-party websites and webpages and are not
-              responsible for their contents (including computer software) or
-              your use of those third-party websites. We do not represent or
-              imply that we endorse the content on those third-party websites.
-            </p>
-          </section>
+      <section>
+        <h2 id="third-party-services">8. Third-party services</h2>
+        {/* Certified §9, verbatim, except "These services" is "Third-party
+            services" */}
+        <p>
+          The services may interact with or reference third-party applications, websites, or
+          services.
+        </p>
+        <p>
+          Third-party services are operated independently and governed by their own terms and
+          policies. The Hypercerts Foundation does not control and is not responsible for the
+          operation or content of third-party services.
+        </p>
+        <p>Your use of such services is at your own discretion.</p>
+      </section>
 
-          <section>
-            <h2 className="font-display text-heading-4 text-brand-black mb-4">
-              8. Limitation of Liability
-            </h2>
-            <p className="mb-4">
-              To the extent permitted by law, our liability for any claims
-              relating to or arising out of these Terms, including for any
-              implied warranties, is limited to the amount you&rsquo;ve paid us
-              to use the Service within the past (6) months, if anything.
-            </p>
-            <p>
-              We will not be liable to you for any lost profits or other special,
-              incidental or consequential damages related to or arising out of
-              the Service, such as (a) the cost of procuring substitute products
-              or software; (b) for software interruptions, loss of files, or
-              data corruption.
-            </p>
-          </section>
+      <section>
+        <h2 id="feedback">9. Feedback</h2>
+        {/* Certified §16, verbatim */}
+        <p>
+          If you provide suggestions, ideas, or feedback regarding the services, the Hypercerts
+          Foundation may use such feedback for any purpose, without restriction or compensation.
+        </p>
+      </section>
 
-          <section>
-            <h2 className="font-display text-heading-4 text-brand-black mb-4">
-              9. General Representation and Warranty
-            </h2>
-            <p>
-              You must follow all applicable laws when using our Service,
-              including laws regarding the transmission of technical data
-              exported from the country in which you reside and in which the
-              Service you are using resides. You agree that your use of the
-              Service will not infringe on any third party&rsquo;s intellectual
-              property rights.
-            </p>
-          </section>
+      <section>
+        <h2 id="disclaimer-of-warranties">10. Disclaimer of warranties</h2>
+        {/* Certified §17, verbatim */}
+        <p>The services are provided &ldquo;as is&rdquo; and &ldquo;as available.&rdquo;</p>
+        <p>
+          The Hypercerts Foundation makes no representations or warranties regarding the
+          reliability, availability, or accuracy of the services.
+        </p>
+        <p>
+          To the maximum extent permitted by law, we disclaim all warranties, express or implied,
+          including warranties of merchantability, fitness for a particular purpose, and
+          non-infringement.
+        </p>
+        <p>You understand that your use of the services is at your own discretion and risk.</p>
+      </section>
 
-          <section>
-            <h2 className="font-display text-heading-4 text-brand-black mb-4">
-              10. Indemnification
-            </h2>
-            <p>
-              To the extent allowed by applicable law, you&rsquo;ll indemnify us
-              and our directors, officers, employees, and contractors for any
-              third-party legal proceedings (including actions by government
-              authorities) arising out of or relating to your unlawful use of
-              the Service or violation of these Terms.
-            </p>
-          </section>
+      <section>
+        <h2 id="limitation-of-liability">11. Limitation of liability</h2>
+        {/* Certified §18, verbatim, except the first paragraph, which names
+            the cases a standard clause cannot limit (§309 No. 7 BGB) */}
+        <p>
+          Nothing in these Terms limits liability where such limitation is prohibited by law,
+          including liability for intent or gross negligence, for injury to life, body, or health,
+          or under product liability law. The limits below apply only to other cases.
+        </p>
+        <p>
+          To the maximum extent permitted by law, the Hypercerts Foundation is not liable for
+          indirect, incidental, or consequential damages arising from the use of the services.
+        </p>
+        <p>
+          Where liability cannot be excluded, the Hypercerts Foundation&apos;s total liability
+          arising out of or relating to the services is limited to:
+        </p>
+        <ul>
+          <li>
+            the amount paid by you for the services during the 12 months preceding the claim, or
+          </li>
+          <li>USD 100, if the services were used free of charge.</li>
+        </ul>
+      </section>
 
-          <section>
-            <h2 className="font-display text-heading-4 text-brand-black mb-4">
-              11. Miscellaneous
-            </h2>
-            <p className="mb-4">
-              These Terms constitute the entire agreement between you and us
-              concerning the Websites and Service.
-            </p>
-            <p className="mb-4">
-              California law will govern all disputes arising out of or relating
-              to these terms, regardless of conflict of laws rules. These
-              disputes will be resolved exclusively in the federal or state
-              courts of San Francisco County, California, USA, and you consent to
-              personal jurisdiction in those courts.
-            </p>
-            <p className="mb-4">
-              If it turns out that a particular term is not valid or enforceable,
-              this will not affect any other terms.
-            </p>
-            <p className="mb-4">
-              Our failure to enforce a provision is not a waiver of its right to
-              do so later.
-            </p>
-            <p className="mb-4">
-              You may not assign any of your rights under these Terms without our
-              prior written consent. Any other attempt to assign your rights
-              under the Terms is void. We may assign our rights under these Terms
-              to any of our affiliates or subsidiaries, or to any successor in
-              interest of any business associated with the Service.
-            </p>
-            <p>
-              In order to use the Service you must be 13 years of age or older.
-              If you are 13 or older but under 18 years of age, you must have
-              your parent or legal guardian&rsquo;s permission to use the
-              Services and to accept the terms of this TOS.
-            </p>
-          </section>
+      <section>
+        <h2 id="indemnification">12. Indemnification</h2>
+        {/* Certified §19, adapted: limited to business users and to breaches
+            they are responsible for; the item on stored data has no
+            counterpart here */}
+        <p>
+          If you use the services for a business or an organization, you agree to indemnify and
+          hold harmless the Hypercerts Foundation from claims by third parties, and the damages,
+          losses, and expenses (including reasonable legal fees) they cause, to the extent they
+          arise from a breach you are responsible for:
+        </p>
+        <ul>
+          <li>your use of the services in violation of these Terms</li>
+          <li>your violation of applicable laws or the rights of third parties</li>
+        </ul>
+        <p>This section does not apply to consumers.</p>
+      </section>
 
-          <p className="text-body-sm text-ui-grey pt-8 border-t border-ui-separator">
-            This document is CC-BY-SA. It was last updated June 10, 2024.
-          </p>
-        </div>
-      </article>
-    </main>
+      <section>
+        <h2 id="consumer-protections">13. Consumer protections</h2>
+        {/* Certified §20, verbatim */}
+        <p>
+          If you use the services as a consumer, you may have mandatory rights under applicable
+          consumer protection laws. Nothing in these Terms limits those rights.
+        </p>
+      </section>
+
+      <section>
+        <h2 id="validity-and-waiver">14. Validity and waiver</h2>
+        {/* Certified §21, verbatim */}
+        <p>
+          If any provision of these Terms is found unenforceable by a court of competent
+          jurisdiction, the remaining provisions will continue to apply.
+        </p>
+        <p>
+          The failure of the Hypercerts Foundation to enforce any provision of these Terms does
+          not constitute a waiver of that provision or any other provision.
+        </p>
+      </section>
+
+      <section>
+        <h2 id="changes">15. Changes to these Terms</h2>
+        {/* Certified §22, adapted: there are no accounts to notify, so the
+            30 days' notice is given on the Websites; no retroactive changes */}
+        <p>
+          The Hypercerts Foundation may update these Terms from time to time. The updated Terms
+          will indicate the date of the most recent revision. We will announce material changes on
+          the Websites at least 30 days before they take effect. Changes do not apply to anything
+          that happened before they took effect. Earlier versions are available on request.
+        </p>
+        <p>
+          Your continued use of the services after the effective date of the updated Terms
+          constitutes acceptance of the changes, to the extent permitted by applicable law.
+        </p>
+      </section>
+
+      <section>
+        <h2 id="transfer-of-rights">16. Transfer of rights</h2>
+        {/* Certified §23, verbatim */}
+        <p>
+          Users may not transfer their rights or obligations under these Terms without the prior
+          written consent of the Hypercerts Foundation.
+        </p>
+        <p>
+          The Hypercerts Foundation may assign or transfer its rights or obligations as part of
+          organizational restructuring or transfer of the services.
+        </p>
+      </section>
+
+      <section>
+        <h2 id="governing-law">17. Governing law</h2>
+        {/* Certified §24, verbatim, except the last paragraph, which covers
+            the EEA, Switzerland, and the UK, not only the EU */}
+        <p>
+          These Terms are governed by the laws of the State of California, regardless of
+          conflict of laws rules.
+        </p>
+        <p>
+          Any disputes arising out of or relating to these Terms will be resolved exclusively in
+          the federal or state courts located in San Francisco County, California, and you
+          consent to the personal jurisdiction of those courts.
+        </p>
+        <p>
+          If you are a consumer in the European Economic Area, Switzerland, or the United Kingdom,
+          this section does not affect any mandatory consumer protections or jurisdictional rights
+          available to you under the laws of your country of residence.
+        </p>
+      </section>
+
+      <section>
+        <h2 id="entire-agreement">18. Entire agreement</h2>
+        {/* Certified §25, without the privacy policy, which is not part of
+            an agreement on the Websites; it keeps the licences in Section 4
+            and separate written agreements */}
+        <p>
+          These Terms, together with the licences in Section 4 and any separate written agreement
+          between you and the Hypercerts Foundation, constitute the entire agreement regarding the
+          services and supersede all prior understandings, communications, or agreements relating
+          to the subject matter. Where a separate written agreement differs from these Terms, it
+          prevails.
+        </p>
+      </section>
+
+      <section>
+        <h2 id="contact">19. Contact</h2>
+        <p>
+          For questions about these Terms and for legal notices, contact: <Mail />
+        </p>
+      </section>
+    </LegalPage>
   );
 }

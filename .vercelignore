@@ -1,0 +1,5 @@
+# Never upload local secrets or build output
+.env*
+.next
+node_modules
+*.log

@@ -1,12 +1,11 @@
 import { fetchBlogPosts } from "@/lib/blog";
 import { blogDescription, blogTitle } from "@/lib/metadata";
+import { siteUrl } from "@/lib/site";
 
 /* RSS feed of the blog, with links to hypercerts.org rather than to the
-   Leaflet copies. Items carry the summary; the full post is one click away. */
-
-export const revalidate = 60;
-
-const siteUrl = "https://hypercerts.org";
+   Leaflet copies. Items carry the summary; the full post is one click away.
+   fetchBlogPosts is cached ("use cache"), so the feed is prerendered and
+   refreshed with the blog. */
 
 /* Also drops the control characters XML 1.0 forbids, which can come in
    with pasted text and would make readers reject the whole feed. */
