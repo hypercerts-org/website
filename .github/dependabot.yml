@@ -18,3 +18,22 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      # Types follow the Node 24 runtime (engines in package.json).
+      - dependency-name: "@types/node"
+        versions: [">=25"]
+
+  - package-ecosystem: github-actions
+    directories:
+      - /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
