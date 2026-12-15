@@ -393,11 +393,11 @@ export default function PrivacyPage() {
           This data is processed by Vercel Inc. (United States) under Standard Contractual Clauses
           (SCCs) as the legal mechanism for international data transfers.
         </p>
-        {/* Plausible Analytics Community Edition, self-hosted on Railway at
-            analytics.hypercerts.org (TECH-979), proxied through /m/s.js and
-            /m/e on each site. Its script on both sites has file downloads,
-            outbound links and form submissions switched on (Plausible
-            dashboard, not this repo). */}
+        {/* Plausible Analytics Community Edition, self-hosted on Railway in
+            the EU (like all our Railway servers) at analytics.hypercerts.org
+            (TECH-979), proxied through /m/s.js and /m/e on each site. Its
+            script on both sites has file downloads, outbound links and form
+            submissions switched on (Plausible dashboard, not this repo). */}
         <p>
           On hypercerts.org and docs.hypercerts.org, we also use Plausible Analytics, open-source
           software that we run ourselves. It counts page views and collects the page address, the
@@ -410,11 +410,11 @@ export default function PrivacyPage() {
           can&rsquo;t be recognized from one day to the next or across websites.
         </p>
         <p>
-          We run Plausible on servers rented from Railway Corporation (United States), with the
-          safeguards described in Section 6. The legal basis is our legitimate interest under
-          Article 6(1)(f) GDPR in understanding how the Websites are used, to maintain and improve
-          them. You have the right to object to this processing on grounds relating to your
-          particular situation (see Section 13).
+          We run Plausible on servers in the European Union, rented from Railway Corporation
+          (United States), with the safeguards described in Section 6. The legal basis is our
+          legitimate interest under Article 6(1)(f) GDPR in understanding how the Websites are used,
+          to maintain and improve them. You have the right to object to this processing on grounds
+          relating to your particular situation (see Section 13).
         </p>
         <p>
           YouTube videos in blog posts load from youtube-nocookie.com. Loading one sends your IP
