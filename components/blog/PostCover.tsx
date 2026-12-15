@@ -12,8 +12,9 @@ export function presetFor(slug: string): GradientPreset {
   return PRESETS[h % PRESETS.length];
 }
 
-/* A post's cover image, or a still colour field with the seal when it has none.
-   Fills its (positioned) parent. */
+/* A post's cover image at its own shape, so no cover is cropped, or a still colour field
+   with the seal, at the 1200x630 link-preview shape, when it has none. Leaflet records no
+   cover dimensions: width and height only reserve space until the image loads. */
 export function PostCover({
   post,
   sizes,
@@ -30,17 +31,18 @@ export function PostCover({
       <Image
         src={post.image}
         alt=""
-        fill
+        width={1200}
+        height={630}
         priority={priority}
         sizes={sizes}
-        className={`object-cover ${className}`}
+        className={`block h-auto w-full ${className}`}
       />
     );
   }
   const preset = presetFor(post.slug);
   const light = preset === "dawn" || preset === "meadow";
   return (
-    <div className={`absolute inset-0 ${className}`} aria-hidden>
+    <div className={`relative aspect-[1200/630] w-full ${className}`} aria-hidden>
       <GradientField preset={preset} still seed={post.slug.length} />
       <Seal
         className={`absolute left-1/2 top-1/2 w-[58%] max-w-[360px] -translate-x-1/2 -translate-y-1/2 ${

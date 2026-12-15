@@ -101,7 +101,7 @@ export default async function BlogPage() {
               href={`/blog/${latest.slug}`}
               className="panel group grid gap-[var(--gutter)] bg-panel lg:grid-cols-12"
             >
-              <div className="panel-pad flex flex-col lg:col-span-6 lg:min-h-[520px]">
+              <div className="panel-pad flex flex-col lg:col-span-6">
                 <p className="t-label reveal flex items-center gap-2 text-ink-2">
                   <span className="size-1.5 rounded-full bg-accent" aria-hidden />
                   Latest
@@ -125,7 +125,7 @@ export default async function BlogPage() {
                   </span>
                 </div>
               </div>
-              <div className="relative order-first m-[var(--gutter)] mb-0 aspect-[3/2] overflow-hidden rounded-[16px] bg-tone lg:order-none lg:mb-[calc(var(--gutter)*1.5)] lg:col-span-6 lg:m-[calc(var(--gutter)*1.5)] lg:ml-0 lg:aspect-auto">
+              <div className="order-first m-[var(--gutter)] mb-0 self-center overflow-hidden rounded-[16px] bg-tone lg:order-none lg:mb-[calc(var(--gutter)*1.5)] lg:col-span-6 lg:m-[calc(var(--gutter)*1.5)] lg:ml-0">
                 <PostCover
                   post={latest}
                   priority

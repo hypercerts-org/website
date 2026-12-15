@@ -151,16 +151,18 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
 
           {post.image ? (
             <div
-              className="rise relative mx-auto mt-12 aspect-[16/8] max-w-[1080px] overflow-hidden rounded-[18px] bg-tone md:mt-16"
+              className="rise mx-auto mt-12 max-w-[1080px] overflow-hidden rounded-[18px] bg-tone md:mt-16"
               style={{ ["--d" as string]: "180ms" }}
             >
+              {/* At its own shape, like PostCover: no cover is cropped. */}
               <Image
                 src={post.image}
                 alt=""
-                fill
+                width={1200}
+                height={630}
                 priority
                 sizes="(max-width: 1120px) 100vw, 1080px"
-                className="object-cover"
+                className="block h-auto w-full"
               />
             </div>
           ) : (
@@ -209,16 +211,16 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
                 <li key={p.slug} className="reveal">
                   <Link
                     href={`/blog/${p.slug}`}
-                    className="group grid h-full gap-0 overflow-hidden rounded-[18px] bg-[#f5f4f0] transition-colors duration-300 hover:bg-tone sm:grid-cols-5"
+                    className="group flex h-full flex-col overflow-hidden rounded-[18px] bg-[#f5f4f0] transition-colors duration-300 hover:bg-tone"
                   >
-                    <div className="relative aspect-[16/9] overflow-hidden sm:col-span-2 sm:aspect-auto sm:min-h-[200px]">
+                    <div className="overflow-hidden">
                       <PostCover
                         post={p}
-                        sizes="(max-width: 640px) 100vw, 260px"
+                        sizes="(max-width: 768px) 100vw, 640px"
                         className="transition-transform duration-[1.2s] ease-[var(--ease-soft)] group-hover:scale-[1.03]"
                       />
                     </div>
-                    <div className="flex flex-col gap-4 p-6 sm:col-span-3 md:p-7">
+                    <div className="flex flex-1 flex-col gap-4 p-6 md:p-7">
                       <time dateTime={p.pubDate} className="t-mono text-[0.74rem] text-ink-3">
                         {formatDate(p.pubDate)}
                       </time>
