@@ -54,7 +54,7 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy Policy"
       sections={sections}
-      note={<>Last updated: December 8, 2026</>}
+      note={<>Last updated: December 15, 2026</>}
     >
       <section>
         <h2 id="introduction">1. Introduction</h2>
@@ -131,8 +131,9 @@ export default function PrivacyPage() {
           or browser information, the pages requested, referrers, and timestamps.
         </p>
         <p>
-          On docs.hypercerts.org, we also collect page views, referrer information, and general
-          device or browser type (see Section 9).
+          On both Websites, we also collect usage statistics: page views, referrers, browser and
+          device type, approximate location, and some actions, such as file downloads (see Section
+          9).
         </p>
         <p>
           Blog posts on hypercerts.org can embed content from other services, such as videos. When
@@ -216,7 +217,7 @@ export default function PrivacyPage() {
             through the contact form
           </li>
           <li>deliver the Websites</li>
-          <li>understand how the documentation is used, so we can improve it</li>
+          <li>understand how the Websites are used, so we can improve them</li>
           <li>
             collect public records from the network and pass them on as streams (the Relay and
             Jetstream)
@@ -250,7 +251,7 @@ export default function PrivacyPage() {
           <li>answer your messages and monitor email delivery</li>
           <li>deliver the Websites and Network Services, and keep them secure</li>
           <li>prevent abuse</li>
-          <li>understand how the documentation is used</li>
+          <li>understand how the Websites are used</li>
           <li>
             make public Hypercerts and Certified records findable and usable across applications,
             which is what their authors publish them for
@@ -333,7 +334,7 @@ export default function PrivacyPage() {
               <li>
                 Vercel Inc. (website hosting, web analytics, and the contact form&rsquo;s bot check)
               </li>
-              <li>Railway Corporation (Network Services hosting)</li>
+              <li>Railway Corporation (Network Services hosting, and hosting of our web analytics)</li>
               <li>Cloudflare, Inc. (network and security services)</li>
               <li>
                 Plus Five Five, Inc. (d/b/a Resend) (delivery of contact form messages and
@@ -370,17 +371,17 @@ export default function PrivacyPage() {
           docs.hypercerts.org stores a few settings in your browser, such as light or dark mode and
           whether the sidebar is collapsed. They stay on your device and are not sent to us.
         </p>
-        {/* Certified §9, verbatim from here, except "the service" is "the
-            documentation", the opening sentence names docs.hypercerts.org, and
-            its sentence on advertising cookies is merged into our first one */}
+        {/* Certified §9, verbatim for the next three paragraphs, except "the
+            service" is "the documentation", the opening sentence names
+            docs.hypercerts.org, and its sentence on advertising cookies is
+            merged into our first one */}
         <p>
           On docs.hypercerts.org, we use Vercel Web Analytics to collect usage data such as page
           views, referrer information, and general device or browser type. Vercel Web Analytics does
           not use cookies and does not store persistent identifiers in your browser. Instead, it
           derives an ephemeral session identifier by hashing request metadata (including the IP
           address and user agent). These hashes are retained for no longer than 24 hours and are not
-          used to track individuals across sessions, websites, or applications. hypercerts.org does
-          not use web analytics.
+          used to track individuals across sessions, websites, or applications.
         </p>
         <p>
           The legal basis for this processing is our legitimate interest under Article 6(1)(f) GDPR
@@ -391,6 +392,29 @@ export default function PrivacyPage() {
         <p>
           This data is processed by Vercel Inc. (United States) under Standard Contractual Clauses
           (SCCs) as the legal mechanism for international data transfers.
+        </p>
+        {/* Plausible Analytics Community Edition, self-hosted on Railway at
+            analytics.hypercerts.org (TECH-979), proxied through /m/s.js and
+            /m/e on each site. Its script on both sites has file downloads,
+            outbound links and form submissions switched on (Plausible
+            dashboard, not this repo). */}
+        <p>
+          On hypercerts.org and docs.hypercerts.org, we also use Plausible Analytics, open-source
+          software that we run ourselves. It counts page views and collects the page address, the
+          referrer, the browser, operating system and device type, and an approximate location
+          (country, region or city) derived from the IP address. It also records some actions:
+          clicks on links to other websites, file downloads, and that a form was sent (not what it
+          contained). Plausible does not use cookies and stores no IP addresses and no identifier in
+          your browser. To count unique visitors, it hashes the IP address and user agent together
+          with a random value that changes every 24 hours and is then deleted, so a visitor
+          can&rsquo;t be recognized from one day to the next or across websites.
+        </p>
+        <p>
+          We run Plausible on servers rented from Railway Corporation (United States), with the
+          safeguards described in Section 6. The legal basis is our legitimate interest under
+          Article 6(1)(f) GDPR in understanding how the Websites are used, to maintain and improve
+          them. You have the right to object to this processing on grounds relating to your
+          particular situation (see Section 13).
         </p>
         <p>
           YouTube videos in blog posts load from youtube-nocookie.com. Loading one sends your IP
@@ -429,6 +453,13 @@ export default function PrivacyPage() {
               <td>Web analytics page views on docs.hypercerts.org</td>
               <td>
                 12 months. The session identifiers behind them are kept for no longer than 24 hours.
+              </td>
+            </tr>
+            <tr>
+              <td>Usage statistics from Plausible on hypercerts.org and docs.hypercerts.org</td>
+              <td>
+                Until we delete them. They contain no IP addresses, and the random values behind the
+                visitor counts are deleted after 24 hours.
               </td>
             </tr>
             <tr>
