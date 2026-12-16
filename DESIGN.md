@@ -72,3 +72,4 @@ Every text colour passes WCAG AA (4.5:1) on `panel`, `canvas` and `tone`: `ink-3
 - Good Market is "a digital commons", never "a platform". Name the Schwab Foundation and the World Economic Forum only in the terms of the 18 Nov 2026 post.
 - Claims: Ma Earth = 201 projects, 56 countries, 11,700+ donors, almost $2.2M, three-week campaign. Never "60+ countries" or "217". Do not state 501(c)(3). Do not mention Gitcoin. Private data sharing, the entryway and the SDK are "in development".
 - Present tense only for what is live. Network effects are a direction, not a fact.
+- **The documents are exempt.** The text in `lib/documents/` is a verbatim copy of the two-pager and technical one-pager PDFs, so these rules don't apply to it. Nobody edits it except with a new PDF version (README, "Documents"). The pages around it (`components/documents/`) follow the rules.

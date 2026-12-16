@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { fetchBlogPosts } from "@/lib/blog";
+import { currentVersion, documents } from "@/lib/documents";
 import { siteUrl } from "@/lib/site";
 
 type Entry = MetadataRoute.Sitemap[number];
@@ -17,6 +18,16 @@ const pages: Entry[] = [
   { url: `${siteUrl}/privacy`, changeFrequency: "yearly", priority: 0.3 },
   { url: `${siteUrl}/terms`, changeFrequency: "yearly", priority: 0.3 },
   { url: `${siteUrl}/imprint`, changeFrequency: "yearly", priority: 0.2 },
+  // The two-pager and the technical one-pager: their version key is the
+  // date the PDF was last updated.
+  ...documents.map(
+    (doc): Entry => ({
+      url: `${siteUrl}/${doc.slug}`,
+      lastModified: currentVersion(doc).key.slice(0, 10),
+      changeFrequency: "monthly",
+      priority: 0.5,
+    }),
+  ),
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

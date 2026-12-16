@@ -680,3 +680,15 @@ html:not(.reveal-ready) .reveal {
 .legal-text td:first-child {
   width: 46%;
 }
+
+/* ---------- Documents ---------- */
+
+/* /two-pager and /technical-one-pager print their text: no header, footer,
+   buttons or pages (components/documents/DocumentPage hides those with
+   print:hidden). The PDF is the version made for printing. */
+@media print {
+  body:has(.doc-page) > header,
+  body:has(.doc-page) > footer {
+    display: none;
+  }
+}
