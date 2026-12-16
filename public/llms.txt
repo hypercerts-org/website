@@ -45,7 +45,7 @@ Ma Earth's third funding round (July 2026) moved almost $2.2M to 201 regenerativ
 
 - [Homepage](https://hypercerts.org/): the idea, how Hypercerts and Certified fit together, Ma Earth in production, Good Market, and the direction
 - [Vision](https://hypercerts.org/vision): where the Foundation is going, and what it does not do
-- [Protocol](https://hypercerts.org/protocol): for builders; record types, ways to connect, what is live and what is in development
+- [Protocol](https://hypercerts.org/protocol): for builders; record types, ways to connect, what is live, in beta and in development
 - [For funders](https://hypercerts.org/funders)
 - [For platforms and networks](https://hypercerts.org/platforms)
 - [About the Hypercerts Foundation](https://hypercerts.org/about)
