@@ -2,9 +2,11 @@ import type { ReactNode } from "react";
 import { ArrowUpRight } from "@/components/ui/Button";
 import { links, publication } from "@/lib/site";
 import { CopyField } from "./CopyField";
+import { SubscribeForm } from "./SubscribeForm";
 
 /* Ways to follow the blog that don't tie a reader to one app: Bluesky, X, the
-   RSS feed, and any AT Protocol reader that supports standard.site. Two forms:
+   RSS feed, and any AT Protocol reader that supports standard.site, either by
+   signing in (SubscribeForm) or by pasting the publication's address. Two forms:
    `FollowSubscribe` (chips and a box that opens) and `FollowStrip` (one line of
    labels, whose panel opens over the page). Neither loads third-party code. */
 
@@ -19,10 +21,12 @@ const FOLLOW = [
 export function FollowSubscribe({
   surface = "panel",
   label,
+  open,
   className = "",
 }: {
   surface?: "panel" | "tone";
   label?: string;
+  open?: boolean;
   className?: string;
 }) {
   const chip = surface === "tone" ? "bg-panel hover:bg-canvas" : "bg-tone hover:bg-tone-2";
@@ -44,7 +48,7 @@ export function FollowSubscribe({
           </li>
         ))}
       </ul>
-      <details className={`group/at mt-2 rounded-[var(--radius-card)] ${box}`}>
+      <details open={open} className={`group/at mt-2 rounded-[var(--radius-card)] ${box}`}>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-[var(--radius-card)] px-4 py-3 text-[0.92rem] text-ink [&::-webkit-details-marker]:hidden">
           <span className="inline-flex items-center gap-2">
             <AtIcon className="size-[15px]" />
@@ -89,23 +93,30 @@ export function FollowStrip({ className = "" }: { className?: string }) {
 function AtmosphereSteps() {
   return (
     <div className="space-y-4">
+      <SubscribeForm />
       <p className="text-[0.92rem] leading-relaxed text-ink-2">
-        Follow the blog in any AT Protocol reader that supports{" "}
-        <a
-          href="https://standard.site"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-ink underline decoration-ink/25 underline-offset-[3px] hover:decoration-ink"
-        >
-          standard.site
-          <ArrowUpRight className="ml-0.5 inline size-[0.8em] align-[-0.05em] opacity-60" />
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
-        : paste the publication URL or its AT-URI.
+        Your Bluesky account works. The subscription is saved in your own account, and new posts
+        show up in readers such as Leaflet, Skyreader or Pckt.
       </p>
-      <CopyField label="Publication URL" value={publication.url} />
-      <CopyField label="Publication AT-URI" value={publication.uri} />
-      <p className="t-mono text-ink-3">Handle: @{publication.handle}</p>
+      <div className="space-y-4 border-t border-line pt-4">
+        <p className="text-[0.92rem] leading-relaxed text-ink-2">
+          Already use a reader that supports{" "}
+          <a
+            href="https://standard.site"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-ink underline decoration-ink/25 underline-offset-[3px] hover:decoration-ink"
+          >
+            standard.site
+            <ArrowUpRight className="ml-0.5 inline size-[0.8em] align-[-0.05em] opacity-60" />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          ? Paste one of these:
+        </p>
+        <CopyField label="Publication URL" value={publication.url} />
+        <CopyField label="Publication AT-URI" value={publication.uri} />
+        <p className="t-mono text-ink-3">Handle: @{publication.handle}</p>
+      </div>
     </div>
   );
 }

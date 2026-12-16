@@ -196,7 +196,8 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
 
       {more.length > 0 && (
         <section className="frame mt-[var(--gutter)]" aria-labelledby="more-title">
-          <div className="panel panel-pad">
+          {/* Not clipped: the Atmosphere box of FollowStrip opens over the page. */}
+          <div className="panel panel-pad overflow-visible!">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <h2 id="more-title" className="t-title reveal">
                 Keep reading

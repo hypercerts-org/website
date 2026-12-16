@@ -26,6 +26,7 @@ Not in the navigation:
 | `/v1-retired` | Where the retired v1 app sends its visitors: app.hypercerts.org and testnet.hypercerts.org redirect here (a Cloudflare rule) |
 | `/lab/infrastructure` | Unlisted sketches for an infrastructure diagram. Not linked, not in the sitemap, not indexed |
 | `/blog-image/[cid]` | Blog images (see [Blog](#blog)) |
+| `/blog/subscribe`, `/oauth-client-metadata.json` | Subscribing to the blog with an AT Protocol account (see [Blog](#blog)). Not indexed |
 
 `/blog/rss.xml`, `sitemap.xml`, `robots.txt` and `llms.txt` are generated or served from `public/`. Redirects (old docs, the Ma Earth case study, retired preview cards) are in `next.config.ts`.
 
@@ -84,5 +85,7 @@ Posts are read from the Foundation's AT Protocol repository (`site.standard.docu
 - **Page card:** the page it opens is shown where the card sits, as a box that opens on click. The page's first line is the box's title; in `Remind me: What is Hypercerts?`, "Remind me" becomes a small label above the heading.
 
 `pnpm test` runs the renderer's tests.
+
+Readers follow the blog from the "Follow and subscribe" block (`components/blog/FollowSubscribe.tsx`): Bluesky, X, the RSS feed, or "Subscribe on the Atmosphere". The last one saves a `site.standard.graph.subscription` record, pointing at the publication in `lib/site.ts`, in the reader's own repository, which any reader that supports standard.site picks up (Leaflet's own button writes the same record). The reader types a handle or uses "Sign in with Certified" (`https://certified.one`), and the browser signs in with AT Protocol OAuth as a public client (`@atproto/oauth-client-browser`, `lib/atproto-subscribe.ts`). It asks only for `repo:site.standard.graph.subscription?action=create`, writes the record unless one exists, and signs out again; the site keeps no session or server-side data. Handles are resolved by certified.one, the Foundation's server. The client ID is `/oauth-client-metadata.json` on whatever host serves the page, so previews work; in development use `http://127.0.0.1:<port>`, not `localhost`, because atproto's loopback clients must return to an IP address.
 
 Images (covers and images inside posts) are served from this site at `/blog-image/<cid>` (`app/blog-image/[cid]/route.ts`), so the image optimizer treats them as local images. The route only fetches blobs of the Foundation's own account (its DID is in `lib/blog.ts`), looking up its server in the PLC directory. That server holds many accounts' files, so never list it as a remote image host in `next.config.ts`: anyone could then have hypercerts.org fetch and resize theirs.
