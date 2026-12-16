@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 export const ogPages = ["home", "vision", "funders", "platforms", "protocol", "about", "contact", "blog"] as const;
 export type OgPage = (typeof ogPages)[number];
 
-export const OG_DATE = "2026-12-08b";
+export const OG_DATE = "2026-12-16";
 
 const ogAlt: Record<OgPage, string> = {
   home:
@@ -54,7 +54,7 @@ export const retiredOgImages = [
 
 /* Earlier OG_DATEs. Each page's card from those dates redirects to its
    current card. */
-export const retiredOgDates: string[] = ["2026-12-08"];
+export const retiredOgDates: string[] = ["2026-12-08", "2026-12-08b"];
 
 /* A page that sets its own openGraph or twitter replaces the root one
    entirely, so pages spread these in to keep the shared fields. */
