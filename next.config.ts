@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
+import { currentVersion, documents } from "./lib/documents";
 import { ogImage, ogImagePath, ogPages, retiredOgDates, retiredOgImages } from "./lib/metadata";
+import { siteUrl } from "./lib/site";
 
 const plausibleScriptUrl =
   process.env.PLAUSIBLE_SCRIPT_URL?.trim() ||
@@ -68,7 +70,23 @@ const nextConfig: NextConfig = {
           permanent: false,
         })),
       ),
+      // /two-pager.pdf and /technical-one-pager.pdf: the current version's
+      // PDF (lib/documents.ts). Temporary, because it changes with each new
+      // version. Redirects run before files in public/.
+      ...documents.map((doc) => ({
+        source: `/${doc.slug}.pdf`,
+        destination: currentVersion(doc).file,
+        permanent: false,
+      })),
     ];
+  },
+  async headers() {
+    // Every version of a document's PDF names its page as the canonical
+    // URL, so search results lead to the page rather than to a file.
+    return documents.map((doc) => ({
+      source: `/documents/hypercerts-${doc.slug}-:key.pdf`,
+      headers: [{ key: "Link", value: `<${siteUrl}/${doc.slug}>; rel="canonical"` }],
+    }));
   },
   async rewrites() {
     return [

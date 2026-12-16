@@ -7,6 +7,12 @@
   which writes public/img/og/<page>-YYYY-MM-DD.jpg. Then set OG_DATE in
   lib/metadata.ts to the same date and add the old date to retiredOgDates.
 
+  The documents (lib/documents.ts) have a card per version, showing that
+  version's first page: ?page=two-pager&key=2026-12-08. Render one with
+    node scripts/render-social-card.mjs 2026-12-08 --only two-pager
+  which writes public/img/og/two-pager-2026-12-08.jpg. Rendering the page
+  cards never renders them, and they leave OG_DATE alone.
+
   Many apps (WhatsApp, Telegram, Messenger, Slack's compact view) show only
   a square cut from the middle of the image. So everything that matters sits
   in the middle 630x630: the logo and headline at the top, the page's main
@@ -108,6 +114,11 @@
   .stream i.ring { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.8); }
   .stream div.hi { background: rgba(255,255,255,.94); color: #121211; border-radius: 6px; padding: 0 9px; margin-left: -9px; align-self: flex-start; }
   .stream div.hi i.ring { box-shadow: inset 0 0 0 1.5px #121211; }
+  /* a document page, as paper on the field (the documents' cards) */
+  .sheet { background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 30px 60px -28px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.06); }
+  .sheet img { display: block; width: 100%; }
+  /* the top of page 1 in the square, fading out above the address */
+  .sheet.top { height: 452px; border-radius: 8px; -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent); }
 </style>
 </head>
 <body>
@@ -273,8 +284,29 @@
     },
   };
 
+  /* The documents' cards, one per version (key), with that version's pages
+     from public/documents. The top of page 1 sits in the square; page 2, if
+     there is one, shows only in the wide preview. */
+  const key = new URLSearchParams(location.search).get("key") || "";
+  const sheet = (slug, n) => `../public/documents/hypercerts-${slug}-${key}-p${n}.png`;
+  /* the usual scrim, plus a darker one under the address, so it keeps 4.5:1 */
+  const docScrim =
+    "radial-gradient(45% 20% at 50% 95%, rgba(4,26,19,.5), transparent 85%), radial-gradient(60% 70% at 50% 30%, rgba(4,26,19,.42), transparent 75%)";
+  const DOCS = {
+    "two-pager": {
+      theme: "dark", field: "contact", url: "hypercerts.org/two-pager", title: "", scrim: docScrim,
+      visual:
+        at("mid", 100, 540, `<div class="sheet top"><img src="${sheet("two-pager", 1)}" alt="" /></div>`) +
+        at("r", 150, 250, `<div class="sheet"><img src="${sheet("two-pager", 2)}" alt="" /></div>`),
+    },
+    "technical-one-pager": {
+      theme: "dark", field: "contact", url: "hypercerts.org/technical-one-pager", title: "", scrim: docScrim,
+      visual: at("mid", 100, 540, `<div class="sheet top"><img src="${sheet("technical-one-pager", 1)}" alt="" /></div>`),
+    },
+  };
+
   const id = new URLSearchParams(location.search).get("page") || "home";
-  const p = PAGES[id];
+  const p = PAGES[id] || DOCS[id];
   const card = document.getElementById("card");
   card.classList.add(p.theme);
   card.style.background = FIELDS[p.field];
@@ -289,6 +321,7 @@
   document.getElementById("url").textContent = p.url;
   document.getElementById("visual").outerHTML = p.visual;
   window.PAGE_IDS = Object.keys(PAGES);
+  window.DOC_IDS = Object.keys(DOCS);
 </script>
 </body>
 </html>
