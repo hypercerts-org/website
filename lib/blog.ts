@@ -1,5 +1,6 @@
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { cacheLife, cacheTag } from "next/cache";
+import { publication } from "./site";
 
 export interface BlogPost {
   /* The AT Protocol record URI. Unlike the slug, it survives a path change. */
@@ -335,9 +336,12 @@ interface ATRecord {
   uri: string;
   value: {
     $type: string;
+    /* The publication the document belongs to: an AT-URI, or a URL for a
+       document without one. */
+    site?: string;
     title: string;
     description?: string;
-    path: string;
+    path?: string;
     publishedAt?: string;
     coverImage?: BlobRef;
     content?: {
@@ -389,7 +393,21 @@ function getBlobUrl(blob?: BlobRef): string | undefined {
   return cid ? `/blog-image/${encodeURIComponent(cid)}` : undefined;
 }
 
-function toPost(record: ATRecord): BlogPost {
+/* A post of this blog: a published document of the publication in
+   lib/site.ts, with a path to serve it at. Anything else in the collection
+   (another publication's documents, a document without a path) is skipped. */
+type PostRecord = ATRecord & { value: { path: string; publishedAt: string } };
+
+function isPost(record: ATRecord): record is PostRecord {
+  const value = record?.value;
+  return (
+    value?.site === publication.uri &&
+    typeof value.path === "string" &&
+    typeof value.publishedAt === "string"
+  );
+}
+
+function toPost(record: PostRecord): BlogPost {
   const { title, description: rawDesc, path, publishedAt, coverImage, content } = record.value;
   const pages = content?.pages ?? [];
   const htmlContent = pages.length ? renderBlocks(pages) : "";
@@ -406,7 +424,7 @@ function toPost(record: ATRecord): BlogPost {
     slug: path.replace(/^\//, ""),
     description,
     content: htmlContent,
-    pubDate: publishedAt!,
+    pubDate: publishedAt,
     image: getBlobUrl(coverImage),
   };
 }
@@ -449,7 +467,7 @@ export async function fetchBlogPosts(): Promise<BlogPost[]> {
   cacheTag("blog");
   try {
     const records = await listDocuments();
-    return records.filter((r) => r.value.publishedAt).map(toPost).sort(newestFirst);
+    return records.filter(isPost).map(toPost).sort(newestFirst);
   } catch (err) {
     /* During `next build`, carry on without posts so an outage doesn't
        block deploys. At runtime, throw, so ISR keeps the last good version
@@ -475,7 +493,7 @@ export function isRecordKey(slug: string): boolean {
 /* One post read straight from its record, for a post published after the
    list was cached: a link to it from Leaflet or Bluesky must not end in a
    404 while the list catches up. Only for a slug shaped like a record key,
-   and only a published record whose path is that key. */
+   and only a post of this blog whose path is that key. */
 export async function fetchNewBlogPost(slug: string): Promise<BlogPost | null> {
   if (!isRecordKey(slug)) return null;
   return fetchPublishedRecord(slug);
@@ -495,7 +513,7 @@ async function fetchPublishedRecord(rkey: string): Promise<BlogPost | null> {
   if (!res.ok) throw new Error(`The PDS responded with ${res.status}`);
 
   const record: ATRecord = await res.json();
-  if (!record.value?.publishedAt || record.value.path !== `/${rkey}`) return null;
+  if (!isPost(record) || record.value.path !== `/${rkey}`) return null;
   return toPost(record);
 }
 
