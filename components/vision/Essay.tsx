@@ -194,7 +194,7 @@ export function Essay() {
           than 40 million users. Records live in repositories their authors control, and anyone can build on
           it without asking anyone&apos;s permission, including ours. We moved here in September 2025,
           after starting on blockchains, because even a little friction loses many people. There are no
-          tokens and no wallets, and a record can be corrected or removed.
+          tokens, and a record can be corrected or removed.
         </P>
       </Chapter>
 

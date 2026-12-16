@@ -53,7 +53,6 @@ function SignIn() {
       <div className="mt-2 rounded-[8px] bg-ink py-2 text-center text-[0.78rem] text-white">Send code</div>
       <div className="mt-3 flex items-center justify-between text-[0.66rem] text-ink-3">
         <span>No password</span>
-        <span>No wallet</span>
       </div>
     </div>
   );

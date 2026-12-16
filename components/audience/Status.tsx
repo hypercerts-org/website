@@ -1,8 +1,9 @@
 /* What is live and what is not, said plainly. */
-export type StatusKind = "live" | "dev" | "planned";
+export type StatusKind = "live" | "beta" | "dev" | "planned";
 
 const STATUS: Record<StatusKind, { label: string; cls: string }> = {
   live: { label: "Live", cls: "bg-accent-soft text-accent" },
+  beta: { label: "In beta", cls: "bg-[#e4eff4] text-[#1d5a75]" },
   dev: { label: "In development", cls: "bg-[#fbf0cf] text-[#7a5a00]" },
   planned: { label: "Planned", cls: "bg-tone text-ink-2" },
 };

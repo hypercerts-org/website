@@ -22,7 +22,7 @@ const hypercerts: [string, string][] = [
   ["What it doesn't do", "Move money, own anyone's data, or decide what counts as impact."],
 ];
 
-const certified: { k: string; v: string; soon?: boolean }[] = [
+const certified: { k: string; v: string; beta?: boolean }[] = [
   {
     k: "Accounts",
     v: "AT Protocol accounts with email sign-in and a one-time code. No password. Handles on certified.one, or on your own domain.",
@@ -37,7 +37,7 @@ const certified: { k: string; v: string; soon?: boolean }[] = [
     k: "Shared lexicons",
     v: "Identity and recognition under app.certified.*: profiles, organizations, badges, locations. Usable by any app.",
   },
-  { k: "Entryway", v: "One sign-in for accounts hosted on partners' own servers.", soon: true },
+  { k: "Entryway", v: "One sign-in for accounts hosted on partners' own servers.", beta: true },
 ];
 
 const why = [
@@ -123,15 +123,15 @@ export function TwoLayers() {
               Accounts and services that make the protocol easy to join
             </p>
             <dl className="mt-10 divide-y divide-white/15 border-t border-white/15">
-              {certified.map(({ k, v, soon }) => (
+              {certified.map(({ k, v, beta }) => (
                 <div key={k} className="grid gap-1 py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
                   <dt className="t-label flex flex-wrap items-center gap-2 pt-[0.2em] text-white/70">
                     {k}
                   </dt>
                   <dd className="text-[0.98rem] leading-relaxed text-white/85">
-                    {soon ? (
-                      <span className="t-label mr-2 inline-block rounded-[6px] bg-[#f7c948]/20 px-2 py-0.5 align-[0.1em] text-[0.64rem] text-[#f7dc8a]">
-                        In development
+                    {beta ? (
+                      <span className="t-label mr-2 inline-block rounded-[6px] bg-[#8fd0ee]/20 px-2 py-0.5 align-[0.1em] text-[0.64rem] text-[#c4e8f8]">
+                        In beta
                       </span>
                     ) : null}
                     {v}

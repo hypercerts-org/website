@@ -7,9 +7,9 @@ import { Label } from "@/components/ui/Section";
 
 const facts = [
   ["Signed records", "Each record lives in its author's repository, under their identity."],
-  ["Credible exit", "Move to another host and keep your identity, your records and your links. Accounts we host move with our help."],
+  ["Credible exit", "Move to another host anytime and keep your identity, your records and your links."],
   ["40M+ AT Protocol users", "Built on AT Protocol, the open network behind Bluesky and many other apps."],
-  ["No chain", "No blockchain, tokens or wallets. Records can be edited or deleted by their author."],
+  ["No chain", "No blockchain or tokens. Records can be edited or deleted by their author."],
 ];
 
 export function ProtocolHero() {
