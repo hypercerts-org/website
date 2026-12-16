@@ -96,8 +96,7 @@ function AtmosphereSteps() {
     <div className="space-y-4">
       <SubscribeForm />
       <p className="text-[0.92rem] leading-relaxed text-ink-2">
-        Your Bluesky account works. The subscription is saved in your own account, and new posts
-        show up in readers such as Leaflet, Skyreader or Pckt.
+        New posts show up in readers such as Leaflet, Skyreader or Pckt.
       </p>
     </div>
   );

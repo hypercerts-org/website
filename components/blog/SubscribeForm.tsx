@@ -1,10 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
+import { CertifiedMark } from "@/components/brand/Logo";
 import { CERTIFIED_PDS } from "@/lib/atproto-oauth";
 
-/* Subscribe with an AT Protocol account: a handle, or "Sign in with
-   Certified". Either one sends the reader to their account server to allow
+/* Subscribe with an AT Protocol account: "Sign in with Certified", or a
+   handle. Either one sends the reader to their account server to allow
    one thing, saving a subscription; /blog/subscribe finishes the job. The
    sign-in code loads only when someone uses the form. */
 export function SubscribeForm() {
@@ -37,10 +38,25 @@ export function SubscribeForm() {
         if (input) start(input, "handle");
       }}
     >
-      <label htmlFor={id} className="t-label text-ink-3">
+      {/* The site's own button style around Certified's official brandmark. */}
+      <button
+        type="button"
+        disabled={busy !== null}
+        onClick={() => start(CERTIFIED_PDS, "certified")}
+        className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full bg-ink px-5 text-[0.98rem] font-[450] tracking-[-0.01em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-[background-color,transform] duration-300 ease-[var(--ease-soft)] hover:bg-[#2a2a27] active:scale-[0.98] disabled:opacity-60"
+      >
+        <CertifiedMark className="size-[22px]" tile="#ffffff" ink="#121211" />
+        {busy === "certified" ? "Opening…" : "Sign in with Certified"}
+      </button>
+      <p className="t-label my-3 flex items-center gap-3 text-ink-3" aria-hidden>
+        <span className="h-px flex-1 bg-line" />
+        or your handle
+        <span className="h-px flex-1 bg-line" />
+      </p>
+      <label htmlFor={id} className="sr-only">
         Your handle
       </label>
-      <div className="mt-1.5 flex items-center gap-2">
+      <div className="flex items-center gap-2">
         <input
           id={id}
           type="text"
@@ -58,32 +74,11 @@ export function SubscribeForm() {
         <button
           type="submit"
           disabled={busy !== null}
-          className="h-9 shrink-0 rounded-full bg-ink px-4 text-[0.88rem] text-white transition-colors hover:bg-[#2a2a27] disabled:opacity-60"
+          className="h-9 shrink-0 rounded-full bg-ink/[0.08] px-4 text-[0.88rem] text-ink transition-colors hover:bg-ink/[0.14] disabled:opacity-60"
         >
           {busy === "handle" ? "Opening…" : "Subscribe"}
         </button>
       </div>
-      <p className="t-label my-3 flex items-center gap-3 text-ink-3" aria-hidden>
-        <span className="h-px flex-1 bg-line" />
-        or
-        <span className="h-px flex-1 bg-line" />
-      </p>
-      <button
-        type="button"
-        disabled={busy !== null}
-        onClick={() => start(CERTIFIED_PDS, "certified")}
-        className="block w-full rounded-[4px] transition-opacity hover:opacity-85 disabled:opacity-60"
-      >
-        {/* The official button, as certified.app publishes it. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/brand/certified/certified_signinwith_black.svg"
-          alt="Sign in with Certified"
-          width={267}
-          height={40}
-          className="mx-auto h-10 w-auto"
-        />
-      </button>
       {error && (
         <p role="alert" className="mt-3 text-[0.88rem] text-ink">
           {error}
