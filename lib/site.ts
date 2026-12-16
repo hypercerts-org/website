@@ -38,10 +38,9 @@ export const links = {
 export const publication = {
   url: "https://hypercerts.leaflet.pub",
   uri: "at://did:plc:s4puetfspot742ai7y4otuel/site.standard.publication/3m6mltaxaz22o",
-  handle: "hypercerts.org",
 } as const;
 
-export type NavItem ={ label: string; href: string; external?: boolean };
+export type NavItem = { label: string; href: string; external?: boolean };
 
 export const primaryNav: NavItem[] = [
   { label: "Vision", href: "/vision" },

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Button } from "@/components/ui/Button";
 import type { SubscribeOutcome } from "@/lib/atproto-subscribe";
-import { FollowSubscribe } from "./FollowSubscribe";
+import { FollowSubscribe, ReaderAddress } from "./FollowSubscribe";
 
 type View = { status: "loading" | "working" } | { status: "form" } | SubscribeOutcome;
 
@@ -84,6 +84,7 @@ export function SubscribeResult() {
       {retry && (
         <div className="lg:col-span-5 lg:col-start-8">
           <FollowSubscribe open />
+          <ReaderAddress className="mt-10 border-t border-line pt-8" />
         </div>
       )}
     </div>
