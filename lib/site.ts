@@ -4,7 +4,7 @@ export const links = {
   docs: "https://docs.hypercerts.org",
   guide: "https://docs.hypercerts.org/guide",
   clientIntegration: "https://docs.hypercerts.org/client-integration",
-  releases: "https://docs.hypercerts.org/changes",
+  releases: "https://docs.hypercerts.org/releases",
   communityCall: "https://luma.com/calendar/cal-GXmNeaYqKMvLTI4",
   github: "https://github.com/hypercerts-org",
   lexicon: "https://github.com/hypercerts-org/hypercerts-lexicon",

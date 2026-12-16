@@ -39,6 +39,30 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // The production alias on vercel.app serves the whole site, and search
+      // engines index it next to hypercerts.org. Send it to the real host,
+      // same path. Host values are anchored regular expressions, so preview
+      // hosts (hypercerts-org-git-…, deployment URLs) don't match. This rule
+      // comes first so a redirected path never takes a second hop.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "hypercerts-org\\.vercel\\.app" }],
+        destination: `${siteUrl}/:path*`,
+        permanent: true,
+      },
+      // The v1 app lived under /app on this domain, and old pages still link
+      // to its galleries and dashboards. /v1-retired explains what happened.
+      // ("/app/:path*" also matches "/app".)
+      {
+        source: "/app/:path*",
+        destination: "/v1-retired",
+        permanent: true,
+      },
+      {
+        source: "/projects",
+        destination: "/v1-retired",
+        permanent: true,
+      },
       // The bare /docs URL goes straight to the docs site. Deeper paths
       // (/docs/guide/start and friends) fall through to
       // app/docs/[[...slug]]/page.tsx, which explains the move and links
