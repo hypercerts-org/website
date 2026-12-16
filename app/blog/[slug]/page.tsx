@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FollowStrip } from "@/components/blog/FollowSubscribe";
 import { PostCover } from "@/components/blog/PostCover";
 import { formatDate } from "@/components/home/Latest";
-import { ArrowRight, Button } from "@/components/ui/Button";
+import { ArrowRight } from "@/components/ui/Button";
 import { fetchBlogPost, fetchBlogPosts } from "@/lib/blog";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { blogFeed, openGraphBase, sharedTwitter } from "@/lib/metadata";
-import { links, siteUrl } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
 
 export async function generateStaticParams() {
   const posts = await fetchBlogPosts();
@@ -195,14 +196,13 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
 
       {more.length > 0 && (
         <section className="frame mt-[var(--gutter)]" aria-labelledby="more-title">
-          <div className="panel panel-pad">
+          {/* Not clipped: the Atmosphere box of FollowStrip opens over the page. */}
+          <div className="panel panel-pad overflow-visible!">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <h2 id="more-title" className="t-title reveal">
                 Keep reading
               </h2>
-              <Button href={links.leaflet} external variant="soft" size="sm">
-                Subscribe on Leaflet
-              </Button>
+              <FollowStrip />
             </div>
             <ul className="mt-10 grid gap-2 md:grid-cols-2" data-stagger>
               {more.map((p) => (

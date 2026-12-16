@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FollowSubscribe } from "@/components/blog/FollowSubscribe";
 import { PostCover } from "@/components/blog/PostCover";
 import { formatDate } from "@/components/home/Latest";
-import { ArrowRight, Button } from "@/components/ui/Button";
+import { ArrowRight } from "@/components/ui/Button";
 import { Label } from "@/components/ui/Section";
 import { fetchBlogPosts, type BlogPost } from "@/lib/blog";
 import { blogDescription, blogFeed, pageOpenGraph } from "@/lib/metadata";
@@ -56,18 +57,7 @@ export default async function BlogPage() {
                 Protocol development, the infrastructure around it, and the people already funding
                 work with it.
               </p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                <Button href={links.leaflet} external size="sm">
-                  Subscribe on Leaflet
-                </Button>
-                <a
-                  href="/blog/rss.xml"
-                  className="inline-flex h-9 items-center gap-2 rounded-full bg-tone px-4 text-[0.92rem] text-ink transition-colors hover:bg-tone-2"
-                >
-                  <RssIcon className="size-3.5" />
-                  RSS feed
-                </a>
-              </div>
+              <FollowSubscribe label="Follow and subscribe" className="mt-8" />
             </div>
           </div>
         </div>
@@ -190,31 +180,14 @@ export default async function BlogPage() {
 
       {/* Subscribe */}
       <section className="frame mt-[var(--gutter)]" aria-label="Subscribe">
-        <div className="panel flex flex-col gap-6 bg-tone px-[var(--pad)] py-10 md:flex-row md:items-center md:justify-between">
+        <div className="panel flex flex-col gap-6 bg-tone px-[var(--pad)] py-10 md:flex-row md:items-start md:justify-between">
           <p className="t-statement max-w-[36ch]">
-            New posts land on Leaflet first.{" "}
-            <span className="tone-2">Subscribe there, or follow the feed in any reader.</span>
+            Follow new posts wherever you read.{" "}
+            <span className="tone-2">On Bluesky or X, with RSS, or in any AT Protocol reader.</span>
           </p>
-          <div className="flex flex-wrap gap-2">
-            <Button href={links.leaflet} external>
-              Subscribe on Leaflet
-            </Button>
-            <Button href={links.bluesky} external variant="light">
-              Follow on Bluesky
-            </Button>
-          </div>
+          <FollowSubscribe surface="tone" className="w-full md:w-[26rem] md:shrink-0" />
         </div>
       </section>
     </>
-  );
-}
-
-function RssIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 16 16" className={className} aria-hidden fill="currentColor">
-      <circle cx="3.5" cy="12.5" r="1.5" />
-      <path d="M2 7.2v1.9a4.9 4.9 0 0 1 4.9 4.9h1.9A6.8 6.8 0 0 0 2 7.2Z" />
-      <path d="M2 3.4v1.9A8.7 8.7 0 0 1 10.7 14h1.9A10.6 10.6 0 0 0 2 3.4Z" />
-    </svg>
   );
 }

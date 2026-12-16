@@ -32,6 +32,14 @@ export const links = {
   whyPost: "/blog/3m6mnb2riz22o",
 } as const;
 
+/* The blog's standard.site publication record, which Leaflet keeps. A reader on
+   AT Protocol subscribes by the record's address or by its URL: the URL serves
+   the address at /.well-known/site.standard.publication. */
+export const publication = {
+  url: "https://hypercerts.leaflet.pub",
+  uri: "at://did:plc:s4puetfspot742ai7y4otuel/site.standard.publication/3m6mltaxaz22o",
+} as const;
+
 export type NavItem = { label: string; href: string; external?: boolean };
 
 export const primaryNav: NavItem[] = [

@@ -13,6 +13,7 @@
     "test": "node --test lib/*.test.mjs"
   },
   "dependencies": {
+    "@atproto/oauth-client-browser": "^0.6.0",
     "@upstash/redis": "^1.41.1",
     "botid": "^1.5.14",
     "next": "16.5.0",
