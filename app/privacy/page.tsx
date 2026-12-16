@@ -54,7 +54,7 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy Policy"
       sections={sections}
-      note={<>Last updated: December 15, 2026</>}
+      note={<>Last updated: December 16, 2026</>}
     >
       <section>
         <h2 id="introduction">1. Introduction</h2>
@@ -139,6 +139,33 @@ export default function PrivacyPage() {
           Blog posts on hypercerts.org can embed content from other services, such as videos. When
           you open such a post, your browser loads that content directly from its provider (see
           Section 8).
+        </p>
+
+        {/* The blog's "Subscribe on the Atmosphere" box (#59): a browser-only
+            AT Protocol OAuth client (lib/atproto-subscribe.ts) with the scope
+            repo:site.standard.graph.subscription?action=create. Handles are
+            resolved through certified.one; the callback uses the URL fragment,
+            so the code never reaches our servers; the session is signed out
+            after the record is written. */}
+        <h3>When you subscribe to the blog</h3>
+        <p>
+          You can subscribe to the hypercerts.org blog with an AT Protocol account, such as a
+          Certified or Bluesky account. Your browser then signs in to your account, saves one
+          subscription record in it, and signs out again. The sign-in takes place between your
+          browser and your account&rsquo;s server: we don&rsquo;t receive your password or email
+          code and get no access to your account. What the browser needs for the sign-in stays on
+          your device.
+        </p>
+        <p>
+          To find your account, your browser sends the handle you type to certified.one, the server
+          that hosts Certified accounts, which the{" "}
+          <a href={CERTIFIED_PRIVACY_URL}>Certified Privacy Policy</a> covers. We don&rsquo;t keep
+          a record of who subscribes.
+        </p>
+        <p>
+          The subscription record is public, like everything in an AT Protocol account, so anyone
+          can see that your account subscribes to the blog. Readers such as Leaflet use it to show
+          you new posts. It stays in your account until you delete it.
         </p>
 
         <h3>Public records in the Network Services</h3>
