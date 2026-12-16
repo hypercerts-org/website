@@ -18,6 +18,8 @@ const pages: Entry[] = [
   { url: `${siteUrl}/privacy`, changeFrequency: "yearly", priority: 0.3 },
   { url: `${siteUrl}/terms`, changeFrequency: "yearly", priority: 0.3 },
   { url: `${siteUrl}/imprint`, changeFrequency: "yearly", priority: 0.2 },
+  // Where the old v1 hosts send visitors; it says what v1 was and what v2 is.
+  { url: `${siteUrl}/v1-retired`, changeFrequency: "yearly", priority: 0.3 },
   // The two-pager and the technical one-pager: their version key is the
   // date the PDF was last updated.
   ...documents.map(
