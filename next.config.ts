@@ -48,6 +48,14 @@ const nextConfig: NextConfig = {
         destination: "https://docs.hypercerts.org",
         permanent: true,
       },
+      // Leaflet names a publication's feeds <url>/rss, <url>/atom and
+      // <url>/json. With the url at hypercerts.org/blog, the first two lead
+      // to the one feed the site has; /blog/json stays a 404.
+      {
+        source: "/blog/:feed(rss|atom)",
+        destination: "/blog/rss.xml",
+        permanent: true,
+      },
       // The Ma Earth case study moved from a page to a blog post.
       {
         source: "/case-studies/ma-earth",

@@ -389,57 +389,67 @@ function getBlobUrl(blob?: BlobRef): string | undefined {
   return cid ? `/blog-image/${encodeURIComponent(cid)}` : undefined;
 }
 
+function toPost(record: ATRecord): BlogPost {
+  const { title, description: rawDesc, path, publishedAt, coverImage, content } = record.value;
+  const pages = content?.pages ?? [];
+  const htmlContent = pages.length ? renderBlocks(pages) : "";
+  const description = rawDesc
+    || (() => {
+      const plainText = stripHtml(htmlContent);
+      return plainText.slice(0, 300) + (plainText.length > 300 ? "…" : "");
+    })();
+
+  return {
+    uri: record.uri,
+    title,
+    link: `${LEAFLET_BASE}${path}`,
+    slug: path.replace(/^\//, ""),
+    description,
+    content: htmlContent,
+    pubDate: publishedAt!,
+    image: getBlobUrl(coverImage),
+  };
+}
+
+export function newestFirst(a: BlogPost, b: BlogPost): number {
+  return new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime();
+}
+
+/* listRecords returns up to 100 records a call, and a cursor while there
+   may be more. The page cap only guards against a server that never stops. */
+const PAGE_SIZE = 100;
+const MAX_PAGES = 50;
+
+async function listDocuments(): Promise<ATRecord[]> {
+  const pds = await getPds();
+  const records: ATRecord[] = [];
+  let cursor: string | undefined;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const url = new URL(`${pds}/xrpc/com.atproto.repo.listRecords`);
+    url.searchParams.set("repo", DID);
+    url.searchParams.set("collection", COLLECTION);
+    url.searchParams.set("limit", String(PAGE_SIZE));
+    if (cursor) url.searchParams.set("cursor", cursor);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`The PDS responded with ${res.status}`);
+
+    const data: { records?: ATRecord[]; cursor?: string } = await res.json();
+    const batch = data.records ?? [];
+    records.push(...batch);
+    // The last page can still carry a cursor; the call after it comes back empty.
+    if (!data.cursor || data.cursor === cursor || batch.length === 0) break;
+    cursor = data.cursor;
+  }
+  return records;
+}
+
 export async function fetchBlogPosts(): Promise<BlogPost[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("blog");
   try {
-    const url = `${await getPds()}/xrpc/com.atproto.repo.listRecords?repo=${DID}&collection=${COLLECTION}&limit=100`;
-    const res = await fetch(url);
-
-    if (!res.ok) throw new Error(`The PDS responded with ${res.status}`);
-
-    const data = await res.json();
-    const records: ATRecord[] = data.records ?? [];
-
-    const posts: BlogPost[] = records
-      .filter((r) => r.value.publishedAt)
-      .map((r) => {
-        const {
-          title,
-          description: rawDesc,
-          path,
-          publishedAt,
-          coverImage,
-          content,
-        } = r.value;
-        const slug = path.replace(/^\//, "");
-        const pages = content?.pages ?? [];
-        const htmlContent = pages.length ? renderBlocks(pages) : "";
-        const image = getBlobUrl(coverImage);
-        const description = rawDesc
-          || (() => {
-            const plainText = stripHtml(htmlContent);
-            return plainText.slice(0, 300) + (plainText.length > 300 ? "…" : "");
-          })();
-
-        return {
-          uri: r.uri,
-          title,
-          link: `${LEAFLET_BASE}${path}`,
-          slug,
-          description,
-          content: htmlContent,
-          pubDate: publishedAt!,
-          image,
-        };
-      })
-      .sort(
-        (a, b) =>
-          new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime()
-      );
-
-    return posts;
+    const records = await listDocuments();
+    return records.filter((r) => r.value.publishedAt).map(toPost).sort(newestFirst);
   } catch (err) {
     /* During `next build`, carry on without posts so an outage doesn't
        block deploys. At runtime, throw, so ISR keeps the last good version
@@ -454,9 +464,43 @@ export async function fetchBlogPosts(): Promise<BlogPost[]> {
   }
 }
 
-export async function fetchBlogPost(
-  slug: string
-): Promise<BlogPost | null> {
+/* A post's slug is its path, and Leaflet names the path after the record's
+   key: a TID, 13 characters of base32 whose first is no later than "j". */
+const RECORD_KEY = /^[2-7a-j][2-7a-z]{12}$/;
+
+export function isRecordKey(slug: string): boolean {
+  return RECORD_KEY.test(slug);
+}
+
+/* One post read straight from its record, for a post published after the
+   list was cached: a link to it from Leaflet or Bluesky must not end in a
+   404 while the list catches up. Only for a slug shaped like a record key,
+   and only a published record whose path is that key. */
+export async function fetchNewBlogPost(slug: string): Promise<BlogPost | null> {
+  if (!isRecordKey(slug)) return null;
+  return fetchPublishedRecord(slug);
+}
+
+async function fetchPublishedRecord(rkey: string): Promise<BlogPost | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("blog");
+  const url = new URL(`${await getPds()}/xrpc/com.atproto.repo.getRecord`);
+  url.searchParams.set("repo", DID);
+  url.searchParams.set("collection", COLLECTION);
+  url.searchParams.set("rkey", rkey);
+  const res = await fetch(url);
+  // A record that doesn't exist is a 400 (RecordNotFound).
+  if (res.status === 400) return null;
+  if (!res.ok) throw new Error(`The PDS responded with ${res.status}`);
+
+  const record: ATRecord = await res.json();
+  if (!record.value?.publishedAt || record.value.path !== `/${rkey}`) return null;
+  return toPost(record);
+}
+
+/* The cached list first, then the record itself. */
+export async function fetchBlogPost(slug: string): Promise<BlogPost | null> {
   const posts = await fetchBlogPosts();
-  return posts.find((p) => p.slug === slug) ?? null;
+  return posts.find((p) => p.slug === slug) ?? fetchNewBlogPost(slug);
 }
