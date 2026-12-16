@@ -484,9 +484,11 @@ export default function PrivacyPage() {
             </tr>
             <tr>
               <td>Usage statistics from Plausible on hypercerts.org and docs.hypercerts.org</td>
+              {/* 24 months: Holke, 16 December 2026. Needs the matching cleanup
+                  on the Plausible server (TECH-979) before this goes live. */}
               <td>
-                Until we delete them. They contain no IP addresses, and the random values behind the
-                visitor counts are deleted after 24 hours.
+                24 months. They contain no IP addresses, and the random values behind the visitor
+                counts are deleted after 24 hours.
               </td>
             </tr>
             <tr>
