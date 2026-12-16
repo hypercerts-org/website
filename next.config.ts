@@ -17,11 +17,14 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Fonts the blog preview cards read at runtime. Next doesn't reliably
-  // trace them on its own, and without them cards can't regenerate on
-  // Vercel. ("[slug]" would be a character class in a glob, hence "*".)
+  // Fonts and the logo the blog preview cards read at runtime. Next doesn't
+  // reliably trace them on its own, and without them cards can't regenerate
+  // on Vercel. ("[slug]" would be a character class in a glob, hence "*".)
   outputFileTracingIncludes: {
-    "/blog/*/opengraph-image": ["./assets/fonts/*.ttf"],
+    "/blog/*/opengraph-image": [
+      "./assets/fonts/*.ttf",
+      "./public/brand/hypercerts/logo-horizontal-inverted.svg",
+    ],
   },
   images: {
     // No remote hosts: /_next/image is public, so anyone could make it
