@@ -490,10 +490,35 @@ export function isRecordKey(slug: string): boolean {
   return RECORD_KEY.test(slug);
 }
 
+const TID_ALPHABET = "234567abcdefghijklmnopqrstuvwxyz";
+const DAY = 24 * 60 * 60 * 1000;
+/* How far back a key may be dated to count as a new post, and how far ahead
+   (clock skew). Older keys are in the list by now, so no stranger can make
+   the site look up any key they like. */
+const NEW_POST_WINDOW = 30 * DAY;
+const CLOCK_SKEW = 5 * 60 * 1000;
+
+/* When a record key was made, in milliseconds. A TID holds microseconds
+   since 1970 above 10 bits of clock ID, so its first 11 characters are the
+   microseconds and the last 2 the clock ID. Leaflet makes the key when it
+   publishes the post. */
+export function recordKeyTime(rkey: string): number {
+  let micros = 0;
+  for (const ch of rkey.slice(0, 11)) micros = micros * 32 + TID_ALPHABET.indexOf(ch);
+  return micros / 1000;
+}
+
+export function isRecentRecordKey(rkey: string, now: number): boolean {
+  if (!isRecordKey(rkey)) return false;
+  const time = recordKeyTime(rkey);
+  return time >= now - NEW_POST_WINDOW && time <= now + CLOCK_SKEW;
+}
+
 /* One post read straight from its record, for a post published after the
    list was cached: a link to it from Leaflet or Bluesky must not end in a
-   404 while the list catches up. Only for a slug shaped like a record key,
-   and only a post of this blog whose path is that key. */
+   404 while the list catches up. Only for a slug shaped like a record key
+   made in the last 30 days, and only a post of this blog whose path is
+   that key. */
 export async function fetchNewBlogPost(slug: string): Promise<BlogPost | null> {
   if (!isRecordKey(slug)) return null;
   return fetchPublishedRecord(slug);
@@ -503,6 +528,9 @@ async function fetchPublishedRecord(rkey: string): Promise<BlogPost | null> {
   "use cache";
   cacheLife("minutes");
   cacheTag("blog");
+  /* The current time is read here, inside the cache, as Cache Components
+     requires; the entry lasts minutes, so the window moves with it. */
+  if (!isRecentRecordKey(rkey, Date.now())) return null;
   const url = new URL(`${await getPds()}/xrpc/com.atproto.repo.getRecord`);
   url.searchParams.set("repo", DID);
   url.searchParams.set("collection", COLLECTION);
