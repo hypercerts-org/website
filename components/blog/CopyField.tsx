@@ -37,12 +37,12 @@ export function CopyField({ label, value }: { label: string; value: string }) {
           readOnly
           value={value}
           onFocus={(e) => e.currentTarget.select()}
-          className="t-mono h-9 min-w-0 flex-1 rounded-[8px] bg-panel px-3 text-ink ring-1 ring-line ring-inset"
+          className="t-mono h-11 w-0 min-w-0 flex-1 rounded-[10px] bg-[#f7f6f2] px-4 text-ink ring-1 ring-line ring-inset"
         />
         <button
           type="button"
           onClick={copy}
-          className="h-9 shrink-0 rounded-full bg-ink/[0.06] px-4 text-[0.88rem] text-ink transition-colors hover:bg-ink/10"
+          className="h-11 shrink-0 rounded-full bg-ink/[0.08] px-5 text-[0.98rem] font-[450] tracking-[-0.01em] text-ink transition-colors hover:bg-ink/[0.14]"
         >
           {copied ? "Copied" : "Copy"}
         </button>

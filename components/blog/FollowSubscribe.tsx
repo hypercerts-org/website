@@ -58,7 +58,7 @@ export function FollowSubscribe({
           <Chevron className="size-4 text-ink-3 transition-transform duration-300 group-open/at:rotate-180 motion-reduce:transition-none" />
         </summary>
         <div className="px-4 pt-1 pb-4">
-          <AtmosphereSteps />
+          <AtmosphereSteps onWhite={surface === "tone"} />
         </div>
       </details>
     </div>
@@ -84,18 +84,19 @@ export function FollowStrip({ className = "" }: { className?: string }) {
           <Chevron className="size-3.5 transition-transform duration-300 group-open/at:rotate-180 motion-reduce:transition-none" />
         </summary>
         <div className="absolute inset-x-0 top-full z-20 mt-2 rounded-[var(--radius-card)] bg-panel p-5 shadow-[0_12px_32px_-12px_rgba(18,18,17,0.25)] ring-1 ring-line md:left-auto md:w-[26rem]">
-          <AtmosphereSteps />
+          <AtmosphereSteps onWhite />
         </div>
       </details>
     </div>
   );
 }
 
-function AtmosphereSteps() {
+/* `onWhite`: the box is white, so the handle field takes a tint to show. */
+function AtmosphereSteps({ onWhite = false }: { onWhite?: boolean }) {
   return (
-    <div className="space-y-4">
-      <SubscribeForm />
-      <p className="text-[0.92rem] leading-relaxed text-ink-2">
+    <div className="space-y-5">
+      <SubscribeForm onWhite={onWhite} />
+      <p className="text-[0.88rem] leading-normal text-balance text-ink-2">
         New posts show up in readers such as Leaflet, Skyreader or Pckt.
       </p>
     </div>
