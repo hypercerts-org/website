@@ -34,7 +34,7 @@ const stages: {
     t: "Run the accounts yourself",
     b: "Host your members' accounts on your own servers, with handles on your own domain. Or let us host them for you.",
     takes: "Your server, or ours.",
-    status: [{ kind: "live", text: "Hosting, live" }, { kind: "dev", text: "Shared sign-in, in development" }],
+    status: [{ kind: "live", text: "Hosting, live" }, { kind: "beta", text: "Shared sign-in, in beta" }],
   },
 ];
 

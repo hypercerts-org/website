@@ -106,7 +106,7 @@ export function Layers() {
             </span>
           </p>
           <ul className="mt-8 grid gap-x-6 gap-y-2 text-[0.96rem] text-ink-2 sm:grid-cols-2">
-            {["Open lexicons, maintained with partners", "Add, never break: old records stay valid", "Anyone can read and write", "No blockchain, tokens or wallets"].map((t) => (
+            {["Open lexicons, maintained with partners", "Add, never break: old records stay valid", "Anyone can read and write", "No blockchain or tokens"].map((t) => (
               <li key={t} className="flex gap-2.5">
                 <span className="mt-[0.6em] size-1 shrink-0 rounded-full bg-ink-3" aria-hidden />
                 {t}

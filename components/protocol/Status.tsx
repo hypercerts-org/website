@@ -4,7 +4,7 @@ import { links } from "@/lib/site";
 
 type Col = {
   name: string;
-  tone: "live" | "dev";
+  tone: "live" | "beta" | "dev";
   items: [string, string][];
 };
 
@@ -21,11 +21,17 @@ const cols: Col[] = [
     ],
   },
   {
-    name: "In development",
-    tone: "dev",
+    name: "In beta",
+    tone: "beta",
     items: [
       ["Entryway", "One sign-in for accounts on any server, so partners can host their own."],
       ["SDK", "A smoother developer experience, with checks that your records conform."],
+    ],
+  },
+  {
+    name: "In development",
+    tone: "dev",
+    items: [
       ["Private data sharing", "Choose who sees a record, such as a due diligence report shared only with selected funders. Until then, everything published is public: keep sensitive material in your own systems."],
     ],
   },
@@ -33,11 +39,13 @@ const cols: Col[] = [
 
 const dot = {
   live: "bg-accent",
+  beta: "bg-[#2f7fa3]",
   dev: "bg-[#e0a526]",
 };
 
 const head = {
   live: "bg-accent-soft text-accent",
+  beta: "bg-[#e4eff4] text-[#1d5a75]",
   dev: "bg-[#fbeecb] text-[#8a5d00]",
 };
 
@@ -67,7 +75,7 @@ export function Status() {
           </div>
         </div>
 
-        <div className="mt-14 grid gap-[var(--gutter)] md:mt-20 lg:grid-cols-[1.5fr_1fr]" data-stagger>
+        <div className="mt-14 grid gap-[var(--gutter)] md:mt-20 lg:grid-cols-[1.4fr_1fr_1fr]" data-stagger>
           {cols.map((c) => (
             <div key={c.name} className="reveal rounded-[18px] bg-[#f5f4f0] p-6 md:p-7">
               <p className={`t-label inline-flex items-center gap-2 rounded-[6px] px-2.5 py-1 ${head[c.tone]}`}>

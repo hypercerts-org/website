@@ -38,7 +38,7 @@ export const P = {
     host: "certified.one",
     status: "live",
     side: "certified",
-    note: "An email and a one-time code. No password or wallet.",
+    note: "An email and a one-time code. No password.",
   },
   entryway: {
     job: "One sign-in for any server",

@@ -10,7 +10,7 @@ The Hypercerts Foundation is an independent nonprofit stewarding the protocol, m
 
 Hypercerts is the protocol. Certified is the infrastructure that helps run it.
 
-- Hypercerts: shared record formats (lexicons under `org.hypercerts.*`) for the work itself, evidence, measurements, evaluations and funding receipts, plus usage guidance. Any app can read and write them. No blockchain, tokens or wallets are needed.
+- Hypercerts: shared record formats (lexicons under `org.hypercerts.*`) for the work itself, evidence, measurements, evaluations and funding receipts, plus usage guidance. Any app can read and write them. No blockchain or tokens are needed.
 - Certified: accounts and services run by the Foundation (`app.certified.*`, https://certified.app). People and organizations sign in with an email and a one-time code and get a full AT Protocol account that works across platforms. Organization accounts can have several members with different roles. Badges and endorsements live here too.
 - "Certified" is the name of these accounts and services, not a certification scheme.
 
@@ -45,7 +45,7 @@ Ma Earth's third funding round (July 2026) moved almost $2.2M to 201 regenerativ
 
 - [Homepage](https://hypercerts.org/): the idea, how Hypercerts and Certified fit together, Ma Earth in production, Good Market, and the direction
 - [Vision](https://hypercerts.org/vision): where the Foundation is going, and what it does not do
-- [Protocol](https://hypercerts.org/protocol): for builders; record types, ways to connect, what is live and what is in development
+- [Protocol](https://hypercerts.org/protocol): for builders; record types, ways to connect, what is live, in beta and in development
 - [For funders](https://hypercerts.org/funders)
 - [For platforms and networks](https://hypercerts.org/platforms)
 - [About the Hypercerts Foundation](https://hypercerts.org/about)

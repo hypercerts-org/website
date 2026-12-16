@@ -70,5 +70,5 @@ Every text colour passes WCAG AA (4.5:1) on `panel`, `canvas` and `tone`: `ink-3
 - Say the job, not the component: "accounts", "records", "repositories", not PDS, AppView, relay (except on the protocol page, for developers).
 - "Certified" is the name of our accounts and services, not a certification scheme.
 - Good Market is "a digital commons", never "a platform". Name the Schwab Foundation and the World Economic Forum only in the terms of the 18 Nov 2026 post.
-- Claims: Ma Earth = 201 projects, 56 countries, 11,700+ donors, almost $2.2M, three-week campaign. Never "60+ countries" or "217". Do not state 501(c)(3). Do not mention Gitcoin. Private data sharing, the entryway and the SDK are "in development".
+- Claims: Ma Earth = 201 projects, 56 countries, 11,700+ donors, almost $2.2M, three-week campaign. Never "60+ countries" or "217". Do not state 501(c)(3). Do not mention Gitcoin. Private data sharing is "in development"; the Entryway and the SDK are "in beta". Accounts can move to another host anytime. Never write "no wallet" or "no wallets"; "no password" is fine. Status badges: Live green, In beta blue (`#e4eff4` on `#1d5a75`), In development amber.
 - Present tense only for what is live. Network effects are a direction, not a fact.
