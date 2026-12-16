@@ -27,7 +27,7 @@ Not in the navigation:
 | `/lab/infrastructure` | Unlisted sketches for an infrastructure diagram. Not linked, not in the sitemap, not indexed |
 | `/blog-image/[cid]` | Blog images (see [Blog](#blog)) |
 | `/blog/subscribe`, `/oauth-client-metadata.json` | Subscribing to the blog with an AT Protocol account (see [Blog](#blog)). Not indexed |
-| `/two-pager`, `/technical-one-pager` | The Foundation's two-pager and technical one-pager: the pages, the PDF and the text (see [Documents](#documents)). The links Holke sends; in the sitemap and `llms.txt`, linked from nowhere else on the site. The blog post of 18 November 2026 ([`/blog/3n2lw7wlfns2s`](https://hypercerts.org/blog/3n2lw7wlfns2s)) is a dated copy of the two-pager's text; both stay in search |
+| `/two-pager`, `/technical-one-pager` | The Foundation's two-pager and technical one-pager: their pages and the PDF (see [Documents](#documents)). The links Holke sends; in the sitemap and `llms.txt`, linked from nowhere else on the site. The blog post of 18 November 2026 ([`/blog/3n2lw7wlfns2s`](https://hypercerts.org/blog/3n2lw7wlfns2s)) is a dated copy of the two-pager's text; both stay in search |
 | `/two-pager.pdf`, `/technical-one-pager.pdf` | Redirect to the current version's PDF |
 
 `/blog/rss.xml`, `sitemap.xml`, `robots.txt` and `llms.txt` are generated or served from `public/`. Redirects (old docs, the Ma Earth case study, retired preview cards, the documents' PDFs) are in `next.config.ts`.
@@ -79,11 +79,10 @@ See [`DESIGN.md`](./DESIGN.md) for the system: panels on a warm canvas, one type
 
 ## Documents
 
-`/two-pager` and `/technical-one-pager` show a PDF the Foundation sends out: its pages as images, a button that opens the PDF, and the same text as HTML. The PDFs are the masters (their HTML sources are gone); the master copies are in Linear and Google Drive.
+`/two-pager` and `/technical-one-pager` show a PDF the Foundation sends out: its pages as images and a button that opens the PDF. There is no text version on purpose: the rest of the website says what the documents say, and these pages are about the PDFs. The PDFs are the masters (their HTML sources are gone); the master copies are in Linear and Google Drive.
 
 - `lib/documents.ts` lists every document and every version that was ever live, the current one last. A version's key is the date the PDF was last updated, as Holke gives it (a second update on the same day takes a letter: `2026-12-08b`). Every file of the version carries the key: `public/documents/hypercerts-<slug>-<key>.pdf`, its page images `-p1.png`, `-p2.png`, and the preview card `public/img/og/<slug>-<key>.jpg`.
-- `lib/documents/<slug>-<key>.ts` is that version's text, copied word for word. `components/documents/texts.ts` picks the current one for the page.
-- `lib/documents.test.mjs` (in `pnpm test`) checks every version: the PDF's size, sha256, page count and title, the page images and the card, and the text against the PDF in both directions.
+- `lib/documents.test.mjs` (in `pnpm test`) checks every version: the PDF's size, sha256, page count and title, the page images and the card.
 - `next.config.ts` redirects `/<slug>.pdf` to the current PDF and sends `Link: <https://hypercerts.org/<slug>>; rel="canonical"` with every PDF, so search results lead to the page.
 
 A new version of a document:
@@ -91,11 +90,10 @@ A new version of a document:
 1. Branch and pull request; only Holke merges. New wording on the pages goes to Holke one item at a time.
 2. Add the new PDF to `public/documents/`, named with the update date Holke gives (`hypercerts-two-pager-YYYY-MM-DD.pdf`). Check its sha256 against the copy in Linear or Drive. Never replace or remove a file that was live: saved links and cached previews point at it.
 3. `node scripts/render-document.mjs <slug> <key>` writes the page images and prints the version's entry; add it at the end of the document's `versions` in `lib/documents.ts`.
-4. Add `lib/documents/<slug>-<key>.ts` and point `components/documents/texts.ts` at it. pdf.js extracts text in drawing order with broken lines, so copy the text from the Linear doc and let the test check it against the PDF.
-5. `pnpm exec playwright install chromium` (once per machine, or use a local Chrome with `PW_CHANNEL=chrome`), then `node scripts/render-social-card.mjs <key> --only <slug>` for the preview card.
-6. Compare the status words in the new PDF ("In use", "Running", "In beta", "in development") with `components/protocol/Status.tsx`, `components/protocol/TwoLayers.tsx`, `components/audience/platforms/PlatformsPath.tsx` and `DESIGN.md`.
-7. `pnpm test`, `pnpm lint`, `pnpm build`; look at the page at 390, 768 and 1440 pixels; `curl -I` the PDF on the preview and check the file name in `Content-Disposition`; send Holke the preview.
-8. After the merge, `/<slug>.pdf` lands on the new file. Refresh the card in LinkedIn's Post Inspector and Telegram's `@WebpageBot`. In Linear the new version becomes the current doc and the old one an [Old] subpage.
+4. `pnpm exec playwright install chromium` (once per machine, or use a local Chrome with `PW_CHANNEL=chrome`), then `node scripts/render-social-card.mjs <key> --only <slug>` for the preview card.
+5. Compare the status words in the new PDF ("In use", "Running", "In beta", "in development") with `components/protocol/Status.tsx`, `components/protocol/TwoLayers.tsx`, `components/audience/platforms/PlatformsPath.tsx` and `DESIGN.md`.
+6. `pnpm test`, `pnpm lint`, `pnpm build`; look at the page at 390, 768 and 1440 pixels; `curl -I` the PDF on the preview and check the file name in `Content-Disposition`; send Holke the preview.
+7. After the merge, `/<slug>.pdf` lands on the new file. Refresh the card in LinkedIn's Post Inspector and Telegram's `@WebpageBot`. In Linear the new version becomes the current doc and the old one an [Old] subpage.
 
 ## Blog
 

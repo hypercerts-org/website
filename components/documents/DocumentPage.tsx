@@ -14,14 +14,12 @@ import {
 } from "@/lib/documents";
 import { openGraphBase } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
-import { DocumentText } from "./DocumentText";
-import { textFor } from "./texts";
-
 /* The page for a document (lib/documents.ts): its pages as images on a
-   field, the PDF, and its text. From 1280px the panel with the title and
-   the PDF stays beside the pages; below that the pages follow it, and on a
-   phone they sit in a strip that scrolls sideways. Static: no client
-   JavaScript of its own. README, "Documents". */
+   field, and the PDF. No text version: the website itself says what the
+   documents say; this page is for the PDF. From 1280px the panel with the
+   title and the PDF stays beside the pages; below that the pages follow
+   it, and on a phone they sit in a strip that scrolls sideways. Static: no
+   client JavaScript of its own. README, "Documents". */
 
 const pageTitle = (doc: DocumentInfo) => `${doc.label}: ${doc.title}`;
 
@@ -76,12 +74,11 @@ export function DocumentPage({ slug }: { slug: DocumentSlug }) {
   const doc = findDocument(slug);
   const v = currentVersion(doc);
   const other = findDocument(doc.also);
-  const text = textFor(slug, v.key);
   const n = v.pages.length;
   const strip = n > 1;
 
   return (
-    <div className="doc-page">
+    <div>
       <div className="frame mt-[var(--gutter)]">
         <div className="grid gap-[var(--gutter)] xl:grid-cols-12 xl:items-start">
           <section
@@ -95,16 +92,9 @@ export function DocumentPage({ slug }: { slug: DocumentSlug }) {
             <p className="t-lead rise mt-5 max-w-[44ch] text-ink-2" style={{ ["--d" as string]: "160ms" }}>
               {doc.subtitle}
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 print:hidden">
+            <div className="mt-8">
               <a href={v.file} className={pdfButton}>
                 Open the PDF
-              </a>
-              <a
-                href="#text"
-                className="group inline-flex items-center gap-1.5 text-ink underline decoration-ink/25 decoration-1 underline-offset-[5px] transition-colors hover:decoration-ink"
-              >
-                Read the text
-                <ArrowRight className="size-[0.85em] rotate-90 opacity-60 transition-transform group-hover:translate-y-0.5" />
               </a>
             </div>
             <p className="t-mono mt-8 leading-relaxed text-ink-2">
@@ -112,10 +102,10 @@ export function DocumentPage({ slug }: { slug: DocumentSlug }) {
               <br />
               {n} {n === 1 ? "page" : "pages"} · {formatSize(v.bytes)}
             </p>
-            <AlsoLink doc={other} className="mt-10 hidden xl:block print:hidden" />
+            <AlsoLink doc={other} className="mt-10" />
           </section>
 
-          <div className="panel grain relative overflow-hidden xl:col-span-8 print:hidden">
+          <div className="panel grain relative overflow-hidden xl:col-span-8">
             <GradientField preset="canopy" seed={doc.slug.length} speed={0.6} />
             <ol
               className={`relative flex gap-[var(--gutter)] py-[var(--pad)] md:flex-col md:items-center md:gap-8 md:px-[var(--pad)] ${
@@ -151,24 +141,6 @@ export function DocumentPage({ slug }: { slug: DocumentSlug }) {
         </div>
       </div>
 
-      <section id="text" aria-labelledby="text-title" className="frame mt-[var(--gutter)]">
-        <div className="panel panel-pad">
-          <div className="grid gap-x-[var(--gutter)] gap-y-10 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <h2 id="text-title" className="t-title">
-                Text version
-              </h2>
-              <p className="t-small mt-4 max-w-[30ch] text-ink-2 print:hidden">
-                The same text as the PDF, to read on a phone, copy or translate
-              </p>
-            </div>
-            <div className="min-w-0 max-w-[68ch] lg:col-span-8">
-              <DocumentText text={text} />
-              <AlsoLink doc={other} className="mt-14 xl:hidden print:hidden" />
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

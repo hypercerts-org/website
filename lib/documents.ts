@@ -9,8 +9,7 @@
    Fill a version in from what scripts/render-document.mjs prints.
 
    No imports and only erasable TypeScript: next.config.ts and
-   lib/documents.test.mjs (plain Node) load this file too. The texts are in
-   lib/documents/<slug>-<key>.ts. */
+   lib/documents.test.mjs (plain Node) load this file too. */
 
 export type DocumentPage = { src: string; width: number; height: number };
 
@@ -39,22 +38,6 @@ export type DocumentInfo = {
   /* the other document, linked at the end of the page */
   also: DocumentSlug;
   versions: DocumentVersion[];
-};
-
-/* A text version: the document's own words, block by block. Inline markup:
-   **lead-in**, [label](url) and `code`. */
-export type DocumentStep = { name: string; text: string; runByUs?: boolean };
-export type DocumentBlock =
-  | { kind: "heading"; text: string }
-  | { kind: "paragraph"; text: string }
-  | { kind: "list"; items: string[] }
-  | { kind: "steps"; items: DocumentStep[] }
-  | { kind: "table"; head: string[]; groups: { name: string; rows: string[][] }[] };
-export type DocumentText = {
-  blocks: DocumentBlock[];
-  /* printed in the PDF but not part of the text version: the date line,
-     the footer, arrows, keys to shading */
-  pdfOnly: string[];
 };
 
 export const documents: DocumentInfo[] = [

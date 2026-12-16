@@ -51,8 +51,8 @@ Ma Earth's third funding round (July 2026) moved almost $2.2M to 201 regenerativ
 - [About the Hypercerts Foundation](https://hypercerts.org/about)
 - [Blog](https://hypercerts.org/blog) ([RSS](https://hypercerts.org/blog/rss.xml))
 - [Contact the Foundation](https://hypercerts.org/contact): form, email team@hypercerts.org, and common questions
-- [Two-pager: Share data with each other, keep control of your own](https://hypercerts.org/two-pager): connecting funding platforms, directories, and support networks around the organizations they serve. The PDF and its full text
-- [Technical one-pager: Our technical infrastructure](https://hypercerts.org/technical-one-pager): how Hypercerts and Certified keep records with their authors and reach every platform. The PDF and its full text
+- [Two-pager: Share data with each other, keep control of your own](https://hypercerts.org/two-pager): connecting funding platforms, directories, and support networks around the organizations they serve, as a PDF
+- [Technical one-pager: Our technical infrastructure](https://hypercerts.org/technical-one-pager): how Hypercerts and Certified keep records with their authors and reach every platform, as a PDF
 
 ## Links
 
