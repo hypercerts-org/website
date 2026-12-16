@@ -6,8 +6,9 @@ import { formatDate } from "@/components/home/Latest";
 import { ArrowRight } from "@/components/ui/Button";
 import { Label } from "@/components/ui/Section";
 import { fetchBlogPosts, type BlogPost } from "@/lib/blog";
-import { blogDescription, blogFeed, pageOpenGraph } from "@/lib/metadata";
-import { links } from "@/lib/site";
+import { blogId, blogPostingId, organizationRef, serializeJsonLd } from "@/lib/jsonLd";
+import { blogDescription, blogFeed, blogTitle, pageOpenGraph } from "@/lib/metadata";
+import { links, siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -35,8 +36,30 @@ export default async function BlogPage() {
   const posts = await fetchBlogPosts();
   const [latest, ...earlier] = posts;
 
+  /* The blog and its posts. A post's @id is the one its own page uses. */
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": blogId,
+    name: blogTitle,
+    description: blogDescription,
+    url: `${siteUrl}/blog`,
+    publisher: organizationRef,
+    blogPost: posts.map((p) => {
+      const url = `${siteUrl}/blog/${p.slug}`;
+      return {
+        "@type": "BlogPosting",
+        "@id": blogPostingId(url),
+        headline: p.title,
+        url,
+        datePublished: new Date(p.pubDate).toISOString(),
+      };
+    }),
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <p className="sr-only">
         The Hypercerts blog publishes updates on protocol development, ecosystem highlights, and
         perspectives on funding valuable work from the Hypercerts Foundation.

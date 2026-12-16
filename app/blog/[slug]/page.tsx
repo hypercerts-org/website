@@ -10,7 +10,7 @@ import { PostCover } from "@/components/blog/PostCover";
 import { formatDate } from "@/components/home/Latest";
 import { ArrowRight } from "@/components/ui/Button";
 import { fetchBlogPost, fetchBlogPosts, fetchNewBlogPost, newestFirst } from "@/lib/blog";
-import { serializeJsonLd } from "@/lib/jsonLd";
+import { blogId, blogPostingId, organizationRef, serializeJsonLd } from "@/lib/jsonLd";
 import { blogFeed, openGraphBase, sharedTwitter } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
 
@@ -94,30 +94,24 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
   const jsonLd = [
     {
       "@context": "https://schema.org",
-      "@type": "Article",
-      "@id": `${url}#article`,
+      "@type": "BlogPosting",
+      "@id": blogPostingId(url),
       headline: post.title,
       description: post.description,
+      url,
       datePublished: isoDate,
+      /* Records carry no edit date, so the post counts as unchanged. */
+      dateModified: isoDate,
       image: {
         "@type": "ImageObject",
         url: `${url}/opengraph-image`,
         width: 1200,
         height: 630,
       },
-      author: {
-        "@type": "Organization",
-        "@id": `${siteUrl}/#organization`,
-        name: "Hypercerts Foundation",
-        url: siteUrl,
-      },
-      publisher: {
-        "@type": "Organization",
-        "@id": `${siteUrl}/#organization`,
-        name: "Hypercerts Foundation",
-        logo: { "@type": "ImageObject", url: `${siteUrl}/img/hypercerts_logo_horizontal.svg` },
-      },
+      author: organizationRef,
+      publisher: organizationRef,
       mainEntityOfPage: { "@type": "WebPage", "@id": url },
+      isPartOf: { "@id": blogId },
     },
     {
       "@context": "https://schema.org",
