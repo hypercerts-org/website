@@ -13,7 +13,6 @@ const milestones = [
     when: "September 2025",
     title: "Moved to AT Protocol",
     body: "We moved Hypercerts from blockchain technology to AT Protocol, the open protocol behind Bluesky. Anyone can now sign in with an email, and records live in accounts their authors control.",
-    link: { href: "/v1-retired", label: "What happened to v1" },
   },
   {
     when: "July 2026",
