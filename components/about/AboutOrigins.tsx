@@ -7,6 +7,7 @@ const milestones = [
     when: "2022",
     title: "Started at Protocol Labs",
     body: "Hypercerts began as a way to represent claims about impactful work, so that work could be recognized and funded, even after the fact.",
+    link: { href: "/history", label: "Early documents" },
   },
   {
     when: "September 2025",
