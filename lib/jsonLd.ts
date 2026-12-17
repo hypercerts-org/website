@@ -1,3 +1,22 @@
+import { siteUrl } from "./site";
+
+/* Node IDs shared across pages, so search engines see one Foundation and
+   one blog. The Organization itself is described in app/layout.tsx. */
+export const organizationId = `${siteUrl}/#organization`;
+export const blogId = `${siteUrl}/blog#blog`;
+
+/* The Foundation as author or publisher: its @id, plus the name and URL
+   Google asks for, so the reference reads on its own too. */
+export const organizationRef = {
+  "@type": "Organization",
+  "@id": organizationId,
+  name: "Hypercerts Foundation",
+  url: siteUrl,
+};
+
+/* A blog post's node ID, the same on the post and on /blog. */
+export const blogPostingId = (postUrl: string) => `${postUrl}#article`;
+
 /* Serializes structured data for a <script type="application/ld+json">
    block. JSON.stringify leaves "<", ">" and "&" as-is, so a string value
    containing "</script>" would close the element and let the rest be parsed
