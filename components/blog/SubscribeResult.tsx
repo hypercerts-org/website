@@ -15,6 +15,10 @@ export function SubscribeResult() {
   useEffect(() => {
     let live = true;
     const update = (next: View) => {
+      // The detail of a failure goes to the console, never onto the page: it
+      // can carry text from the link (an unknown OAuth `state`) or from a
+      // server, and the page must only show what the site itself wrote.
+      if (next.status === "failed" && next.message) console.error("Subscribe failed:", next.message);
       if (live) setView(next);
     };
     const returning = /[#&]state=/.test(location.hash);
@@ -76,9 +80,6 @@ export function SubscribeResult() {
           {title}
         </h1>
         {text && <p className="t-lead mt-6 max-w-[44ch] text-ink-2">{text}</p>}
-        {view.status === "failed" && view.message && (
-          <p className="t-mono mt-4 max-w-[60ch] text-ink-3">{view.message}</p>
-        )}
         {back}
       </div>
       {retry && (
