@@ -1,13 +1,21 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { Seal } from "@/components/brand/Logo";
 import { Label } from "@/components/ui/Section";
 import { TextLink } from "@/components/ui/Button";
+import { GradientField } from "@/components/visual/GradientField";
 import { sharedOpenGraph } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
 
 /*
   The early documents of Hypercerts, kept as they were published. The PDFs
   in public/history/ are copies from the archived v1 repository
-  (hypercerts-org/hypercerts, docs/static/pdf). In the sitemap.
+  (hypercerts-org/hypercerts, docs/static/pdf). The previews in
+  public/history/previews/ are 960x540: the videos' YouTube thumbnails, the
+  blog post's own preview image, and the PDFs' first pages. The
+  announcement has none, so it gets a colour field with the seal. In the
+  sitemap.
 */
 
 const title = "History";
@@ -33,6 +41,8 @@ type Item = {
   kind: string;
   title: string;
   by: string;
+  /* a 960x540 image in public/history/previews/; none draws the seal tile */
+  preview?: string;
   links: { href: string; label: string; external?: boolean }[];
 };
 
@@ -43,6 +53,7 @@ const items: Item[] = [
     kind: "Talk",
     title: "Interoperable Mechanisms for Non-rival Goods",
     by: "David A. Dalrymple (davidad) at Funding the Commons",
+    preview: "/history/previews/2022-03-04-davidad-talk.jpg",
     links: [
       { href: "https://youtu.be/acbBeGcevok", label: "Watch the talk", external: true },
       { href: "/history/2022-03-04-davidad-funding-the-commons-slides.pdf", label: "Slides (PDF)", external: true },
@@ -54,6 +65,7 @@ const items: Item[] = [
     kind: "Tech report, draft",
     title: "Hypercerts: an Interoperable Data Layer for Impact-Funding Mechanisms",
     by: "David A. Dalrymple (davidad)",
+    preview: "/history/previews/2022-06-davidad-tech-report.jpg",
     links: [{ href: "/history/2022-06-davidad-tech-report-draft.pdf", label: "Read the report (PDF)", external: true }],
   },
   {
@@ -62,6 +74,7 @@ const items: Item[] = [
     kind: "Talk",
     title: "Hypercerts: on-chain primitives for impact markets",
     by: "David A. Dalrymple (davidad) at Funding the Commons",
+    preview: "/history/previews/2022-06-24-davidad-talk.jpg",
     links: [
       { href: "https://youtu.be/2hOhOdCbBlU", label: "Watch the talk", external: true },
       { href: "/history/2022-06-24-davidad-funding-the-commons-slides.pdf", label: "Slides (PDF)", external: true },
@@ -73,6 +86,7 @@ const items: Item[] = [
     kind: "Blog post",
     title: "Hypercerts: A new primitive for public goods funding",
     by: "Holke Brammer on the Protocol Labs blog",
+    preview: "/history/previews/2022-08-24-protocol-labs-post.jpg",
     links: [{ href: "https://pl.xyz/blog/hypercert-new-primitive/", label: "Read the post", external: true }],
   },
   {
@@ -81,6 +95,7 @@ const items: Item[] = [
     kind: "Whitepaper, draft v0",
     title: "Hypercerts: A new primitive for impact funding systems",
     by: "Hypercerts Foundation",
+    preview: "/history/previews/2023-02-14-whitepaper.jpg",
     links: [{ href: "/history/2023-02-14-hypercerts-whitepaper-draft-v0.pdf", label: "Read the whitepaper (PDF)", external: true }],
   },
   {
@@ -92,6 +107,44 @@ const items: Item[] = [
     links: [{ href: "/history/introducing-the-hypercerts-foundation", label: "Read the announcement" }],
   },
 ];
+
+/* The preview repeats the item's first link for pointer users. It is out of
+   the tab order and hidden from screen readers, which reach the same link
+   in the list under the title. */
+function Preview({ item }: { item: Item }) {
+  const link = item.links[0];
+  const cls =
+    "group relative block aspect-[16/9] w-full max-w-[360px] overflow-hidden rounded-[14px] bg-tone md:order-last md:col-span-3 md:max-w-none";
+  const inner = (
+    <>
+      {item.preview ? (
+        <Image
+          src={item.preview}
+          alt=""
+          width={960}
+          height={540}
+          sizes="(min-width: 768px) 22vw, 360px"
+          className="size-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-soft)] group-hover:scale-[1.03]"
+        />
+      ) : (
+        <>
+          <GradientField preset="canopy" still seed={3} />
+          <Seal className="absolute left-1/2 top-1/2 w-[44%] -translate-x-1/2 -translate-y-1/2 text-white/60" layers={3} />
+        </>
+      )}
+      <span className="pointer-events-none absolute inset-0 rounded-[14px] ring-1 ring-inset ring-ink/10" />
+    </>
+  );
+  return link.external ? (
+    <a href={link.href} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden className={cls}>
+      {inner}
+    </a>
+  ) : (
+    <Link href={link.href} tabIndex={-1} aria-hidden className={cls}>
+      {inner}
+    </Link>
+  );
+}
 
 export default function HistoryPage() {
   return (
@@ -113,11 +166,12 @@ export default function HistoryPage() {
 
         <ol className="mt-14 border-t border-line md:mt-20" data-stagger>
           {items.map((item) => (
-            <li key={item.title} className="reveal grid gap-3 border-b border-line py-8 md:grid-cols-12 md:gap-6">
+            <li key={item.title} className="reveal grid gap-4 border-b border-line py-8 md:grid-cols-12 md:gap-6">
               <p className="t-label text-ink-3 md:col-span-3 md:pt-1.5">
                 <time dateTime={item.date}>{item.when}</time>
               </p>
-              <div className="md:col-span-9">
+              <Preview item={item} />
+              <div className="md:col-span-6">
                 <p className="t-label text-ink-3">{item.kind}</p>
                 <h2 className="mt-3 text-[1.4rem] leading-tight tracking-[-0.022em] text-balance">{item.title}</h2>
                 <p className="t-body mt-2 text-ink-2">{item.by}</p>
