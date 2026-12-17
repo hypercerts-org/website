@@ -89,10 +89,7 @@ export default function FoundationAnnouncementPage() {
               <p>
                 A historical document: the announcement of the Hypercerts Foundation, first published on Notion. It
                 describes Hypercerts v1, when a hypercert was a token on a blockchain. Since September 2025, hypercerts
-                are records on AT Protocol.{" "}
-                <Link href="/v1-retired" className="text-ink underline decoration-ink/25 underline-offset-[5px] hover:decoration-ink">
-                  What happened to v1
-                </Link>
+                are records on AT Protocol.
               </p>
             </div>
           </header>
