@@ -1,8 +1,12 @@
-import { createHash } from "node:crypto";
 import { Redis } from "@upstash/redis";
 import { checkBotId } from "botid/server";
 import { after, NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
+import {
+  confirmationLimits,
+  firstLimitReached,
+  mailboxKey,
+} from "@/lib/contact-limits";
 
 const CONTACT_EMAIL = process.env.CONTACT_TO_EMAIL || "team@hypercerts.org";
 const CONFIRMATION_TEXT = [
@@ -23,11 +27,14 @@ const resend = process.env.RESEND_API_KEY
   : null;
 
 // Upstash Redis, connected through the Vercel Marketplace (KV_* variables).
+// It holds the counters for the confirmation limits, nothing else.
 const redisUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const redisToken =
   process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const redis =
   redisUrl && redisToken ? new Redis({ url: redisUrl, token: redisToken }) : null;
+// Most confirmations the whole site sends per UTC day, however requests are
+// spread. Past it, messages still reach the team without a confirmation.
 const CONFIRMATION_DAILY_CAP =
   Number(process.env.CONTACT_CONFIRMATION_DAILY_CAP) || 100;
 
@@ -48,33 +55,6 @@ function clean(value: unknown) {
         )
         .trim()
     : "";
-}
-
-/* One mailbox has many spellings: letter case, "+tag" subaddresses, and
-   dots in Gmail addresses. Fold them, so the one-confirmation-per-mailbox
-   limit can't be dodged by respelling the address. Used only for that
-   limit; mail still goes to the address as typed. */
-function mailboxKey(email: string) {
-  const [rawLocal, rawDomain] = email.toLowerCase().split("@");
-  const domain = rawDomain === "googlemail.com" ? "gmail.com" : rawDomain;
-  let local = rawLocal.split("+")[0];
-  if (domain === "gmail.com") local = local.replaceAll(".", "");
-  return createHash("sha256").update(`${local}@${domain}`).digest("hex");
-}
-
-/* A ceiling on confirmations across the whole site per UTC day, so however
-   requests are spread, the form can't mail more than this many people
-   outside the team. Past it, messages still reach the team; only the
-   confirmation is skipped. The counter is one number per day and holds
-   nothing about senders. Without Redis configured (local development)
-   there is no ceiling. */
-async function withinDailyConfirmationCap() {
-  if (!redis) return true;
-  const day = new Date().toISOString().slice(0, 10);
-  const key = `contact:confirmations:${process.env.VERCEL_ENV ?? "local"}:${day}`;
-  const count = await redis.incr(key);
-  if (count === 1) await redis.expire(key, 2 * 24 * 60 * 60);
-  return count <= CONFIRMATION_DAILY_CAP;
 }
 
 function checkOrigin(request: NextRequest) {
@@ -250,17 +230,44 @@ export async function POST(request: NextRequest) {
     // Anyone can type any address, so each mailbox gets at most one
     // confirmation per 24 hours: Resend keeps an idempotency key for 24
     // hours and won't send again for a repeated one. That stops the form
-    // being used to flood someone's inbox from our domain. On top of that,
-    // the whole site sends at most CONFIRMATION_DAILY_CAP a day.
+    // being used to flood someone's inbox from our domain. Addresses
+    // mailboxKey can't fold (a catch-all domain, subdomain addressing) are
+    // held by the limits in lib/contact-limits.ts, counted in Redis: per
+    // client, per recipient domain, and CONFIRMATION_DAILY_CAP a day for
+    // the whole site. Without Redis there are no limits, so no
+    // confirmation is sent. Either way the visitor's response is the same.
+    //
+    // Vercel sets x-real-ip (and overwrites x-forwarded-for) to the
+    // client's address; a client can't choose it.
+    const ip =
+      request.headers.get("x-real-ip") ??
+      request.headers.get("x-forwarded-for")?.split(",")[0];
     after(async () => {
-      const withinCap = await withinDailyConfirmationCap().catch((error) => {
-        console.error("[contact] confirmation cap check failed; none sent", error);
-        return null;
-      });
-      if (withinCap === false) {
-        console.warn("[contact] daily confirmation cap reached; none sent");
+      if (!redis || !redisToken) {
+        console.warn("[contact] Redis is not configured; no confirmation sent");
+        return;
       }
-      if (!withinCap) return;
+      let reached: string | null;
+      try {
+        reached = await firstLimitReached(
+          redis,
+          confirmationLimits({
+            email,
+            ip,
+            secret: redisToken,
+            env: process.env.VERCEL_ENV ?? "local",
+            day: new Date().toISOString().slice(0, 10),
+            dailyCap: CONFIRMATION_DAILY_CAP,
+          }),
+        );
+      } catch (error) {
+        console.error("[contact] confirmation limit check failed; none sent", error);
+        return;
+      }
+      if (reached) {
+        console.warn(`[contact] ${reached} confirmation limit reached; none sent`);
+        return;
+      }
 
       const { error: confirmationError } = await resend.emails.send(
         {
