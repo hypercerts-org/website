@@ -87,7 +87,16 @@ const items: Item[] = [
     title: "Hypercerts: A new primitive for public goods funding",
     by: "Holke Brammer on the Protocol Labs blog",
     preview: "/history/previews/2022-08-24-protocol-labs-post.jpg",
-    links: [{ href: "https://pl.xyz/blog/hypercert-new-primitive/", label: "Read the post", external: true }],
+    links: [
+      { href: "https://pl.xyz/blog/hypercert-new-primitive/", label: "Read the post", external: true },
+      // The community translations the post itself links to.
+      {
+        href: "https://medium.com/noahs-onward-blog/web3-%E4%B8%8D%E8%87%AA%E7%A7%81%E7%9A%84%E8%AD%89%E6%98%8E-%E4%B8%8B-9ec34cf5339f",
+        label: "Chinese (中文版)",
+        external: true,
+      },
+      { href: "https://paragraph.com/@beaconlabs/af5Aus9AQlivQW8X0sEK", label: "Japanese (日本語版)", external: true },
+    ],
   },
   {
     date: "2023-02-14",
