@@ -82,14 +82,7 @@ const items: Item[] = [
     kind: "Whitepaper, draft v0",
     title: "Hypercerts: A new primitive for impact funding systems",
     by: "Hypercerts Foundation",
-    links: [
-      { href: "/history/2023-02-14-hypercerts-whitepaper-draft-v0.pdf", label: "Read the whitepaper (PDF)", external: true },
-      {
-        href: "https://github.com/hypercerts-org/hypercerts/tree/main/docs/docs/whitepaper",
-        label: "Web version (GitHub)",
-        external: true,
-      },
-    ],
+    links: [{ href: "/history/2023-02-14-hypercerts-whitepaper-draft-v0.pdf", label: "Read the whitepaper (PDF)", external: true }],
   },
   {
     date: "2023-02-21",
