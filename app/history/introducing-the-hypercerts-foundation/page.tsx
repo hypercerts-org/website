@@ -8,9 +8,10 @@ import { siteUrl } from "@/lib/site";
 /*
   The Foundation's launch announcement of 21 February 2023, first published
   on Notion (hypercerts.notion.site). The text and its links are kept as
-  they were, except "on GitHub": it went to the v1 repository, now archived,
-  and goes to the organization instead. The note at the top is new. In the
-  sitemap.
+  they were, with two changes: "on GitHub" went to the v1 repository, now
+  archived, and goes to the organization instead; and the two quotes are pull
+  quotes, set the way lib/blog.ts sets them on the blog (.hc-quote), with the
+  name in the caption. The note at the top is new. In the sitemap.
 */
 
 const title = "Introducing the Hypercerts Foundation";
@@ -122,12 +123,17 @@ export default function FoundationAnnouncementPage() {
               independent and will focus on protocol development and cultivating a community of developers and impact
               entrepreneurs well beyond the Protocol Labs Network.
             </p>
-            <p>
-              “We are proud to be an early supporter of the Hypercerts Foundation, which will bring even greater focus
-              and resources to this important area of innovation,” said Juan Benet, founder and CEO of Protocol Labs.
-              “The Hypercerts Foundation is helping build a more transparent and interoperable environment for funding
-              public goods. We are excited to contribute to its mission in any way we can.”
-            </p>
+            <figure className="hc-quote">
+              <blockquote>
+                <p>
+                  “We are proud to be an early supporter of the Hypercerts Foundation, which will bring even greater
+                  focus and resources to this important area of innovation. The Hypercerts Foundation is helping build
+                  a more transparent and interoperable environment for funding public goods. We are excited to
+                  contribute to its mission in any way we can.”
+                </p>
+              </blockquote>
+              <figcaption className="t-label">Juan Benet, founder and CEO of Protocol Labs</figcaption>
+            </figure>
             <p>
               The first protocol to be stewarded by the Hypercerts Foundation will be an ERC-1155-based token and
               metadata standard for asserting positive impact claims. The hypercerts protocol will enable projects to
@@ -140,11 +146,15 @@ export default function FoundationAnnouncementPage() {
               and transparent. The Foundation will also provide support and resources to help drive the wider adoption
               of these protocols.
             </p>
-            <p>
-              “This is an exciting moment for the Hypercerts Foundation and for the future of impact funding,” says
-              Kevin Owocki of Supermodular.xyz, another early supporter and steward of the new initiative. “We are
-              committed to advancing the development of decentralized protocols and novel coordination mechanisms.”
-            </p>
+            <figure className="hc-quote">
+              <blockquote>
+                <p>
+                  “This is an exciting moment for the Hypercerts Foundation and for the future of impact funding. We are
+                  committed to advancing the development of decentralized protocols and novel coordination mechanisms.”
+                </p>
+              </blockquote>
+              <figcaption className="t-label">Kevin Owocki, Supermodular.xyz</figcaption>
+            </figure>
             <p>
               For more information on the Hypercerts Foundation and its mission, please visit the website at{" "}
               <Link href="/">hypercerts.org</Link> or check us out{" "}
