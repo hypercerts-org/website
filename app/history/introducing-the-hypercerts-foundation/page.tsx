@@ -8,7 +8,9 @@ import { siteUrl } from "@/lib/site";
 /*
   The Foundation's launch announcement of 21 February 2023, first published
   on Notion (hypercerts.notion.site). The text and its links are kept as
-  they were; only the note at the top is new. In the sitemap.
+  they were, except "on GitHub": it went to the v1 repository, now archived,
+  and goes to the organization instead. The note at the top is new. In the
+  sitemap.
 */
 
 const title = "Introducing the Hypercerts Foundation";
@@ -146,7 +148,7 @@ export default function FoundationAnnouncementPage() {
             <p>
               For more information on the Hypercerts Foundation and its mission, please visit the website at{" "}
               <Link href="/">hypercerts.org</Link> or check us out{" "}
-              <Out href="https://github.com/hypercerts-org/hypercerts">on GitHub</Out>.
+              <Out href="https://github.com/hypercerts-org">on GitHub</Out>.
             </p>
           </div>
         </div>
