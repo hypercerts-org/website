@@ -34,7 +34,9 @@ export const links = {
 
 /* The blog's standard.site publication record, which Leaflet keeps. A reader on
    AT Protocol subscribes by the record's address or by its URL: the URL serves
-   the address at /.well-known/site.standard.publication. */
+   the address at /.well-known/site.standard.publication. This site serves it
+   at /.well-known/site.standard.publication/blog too, for a record whose url
+   is https://hypercerts.org/blog. `url` is what /blog/subscribe shows. */
 export const publication = {
   url: "https://hypercerts.leaflet.pub",
   uri: "at://did:plc:s4puetfspot742ai7y4otuel/site.standard.publication/3m6mltaxaz22o",

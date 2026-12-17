@@ -27,6 +27,7 @@ Not in the navigation:
 | `/lab/infrastructure` | Unlisted sketches for an infrastructure diagram. Not linked, not in the sitemap, not indexed |
 | `/blog-image/[cid]` | Blog images (see [Blog](#blog)) |
 | `/blog/subscribe`, `/oauth-client-metadata.json` | Subscribing to the blog with an AT Protocol account (see [Blog](#blog)). Not indexed |
+| `/.well-known/site.standard.publication/blog` | The publication's AT-URI, for [standard.site verification](https://standard.site/docs/verification/) once the publication record's `url` is `https://hypercerts.org/blog` (see [Blog](#blog)). Not indexed. `/blog/rss` and `/blog/atom`, Leaflet's feed paths, redirect to `/blog/rss.xml` |
 | `/two-pager`, `/technical-one-pager` | The Foundation's two-pager and technical one-pager: their pages and the PDF (see [Documents](#documents)). The links Holke sends; in the sitemap and `llms.txt`, linked from nowhere else on the site. The blog post of 18 November 2026 ([`/blog/3n2lw7wlfns2s`](https://hypercerts.org/blog/3n2lw7wlfns2s)) is a dated copy of the two-pager's text; both stay in search |
 | `/two-pager.pdf`, `/technical-one-pager.pdf` | Redirect to the current version's PDF |
 
@@ -97,7 +98,7 @@ A new version of a document:
 
 ## Blog
 
-Posts are read from the Foundation's AT Protocol repository (`site.standard.document` records published with Leaflet) and cached with `"use cache"` (`cacheLife("minutes")`, tag `blog`). Publishing on Leaflet is enough; there is nothing to deploy.
+Posts are read from the Foundation's AT Protocol repository (`site.standard.document` records published with Leaflet) and cached with `"use cache"` (`cacheLife("minutes")`, tag `blog`). Publishing on Leaflet is enough; there is nothing to deploy. Only documents of the publication in `lib/site.ts` that have a path are posts. A post newer than the cached list is read from its own record (`fetchNewBlogPost`) if its key is from the last 30 days, so its link works the moment it is published, and its page marks the `blog` tag stale so `/blog`, the feed and the sitemap refresh on their next visit. Each post page names its record in `<link rel="site.standard.document">`.
 
 `lib/blog.ts` turns Leaflet's blocks into HTML. Two blocks have a house style:
 

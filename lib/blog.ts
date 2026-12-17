@@ -1,5 +1,6 @@
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { cacheLife, cacheTag } from "next/cache";
+import { publication } from "./site";
 
 export interface BlogPost {
   /* The AT Protocol record URI. Unlike the slug, it survives a path change. */
@@ -335,9 +336,12 @@ interface ATRecord {
   uri: string;
   value: {
     $type: string;
+    /* The publication the document belongs to: an AT-URI, or a URL for a
+       document without one. */
+    site?: string;
     title: string;
     description?: string;
-    path: string;
+    path?: string;
     publishedAt?: string;
     coverImage?: BlobRef;
     content?: {
@@ -389,57 +393,81 @@ function getBlobUrl(blob?: BlobRef): string | undefined {
   return cid ? `/blog-image/${encodeURIComponent(cid)}` : undefined;
 }
 
+/* A post of this blog: a published document of the publication in
+   lib/site.ts, with a path to serve it at. Anything else in the collection
+   (another publication's documents, a document without a path) is skipped. */
+type PostRecord = ATRecord & { value: { path: string; publishedAt: string } };
+
+function isPost(record: ATRecord): record is PostRecord {
+  const value = record?.value;
+  return (
+    value?.site === publication.uri &&
+    typeof value.path === "string" &&
+    typeof value.publishedAt === "string"
+  );
+}
+
+function toPost(record: PostRecord): BlogPost {
+  const { title, description: rawDesc, path, publishedAt, coverImage, content } = record.value;
+  const pages = content?.pages ?? [];
+  const htmlContent = pages.length ? renderBlocks(pages) : "";
+  const description = rawDesc
+    || (() => {
+      const plainText = stripHtml(htmlContent);
+      return plainText.slice(0, 300) + (plainText.length > 300 ? "…" : "");
+    })();
+
+  return {
+    uri: record.uri,
+    title,
+    link: `${LEAFLET_BASE}${path}`,
+    slug: path.replace(/^\//, ""),
+    description,
+    content: htmlContent,
+    pubDate: publishedAt,
+    image: getBlobUrl(coverImage),
+  };
+}
+
+export function newestFirst(a: BlogPost, b: BlogPost): number {
+  return new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime();
+}
+
+/* listRecords returns up to 100 records a call, and a cursor while there
+   may be more. The page cap only guards against a server that never stops. */
+const PAGE_SIZE = 100;
+const MAX_PAGES = 50;
+
+async function listDocuments(): Promise<ATRecord[]> {
+  const pds = await getPds();
+  const records: ATRecord[] = [];
+  let cursor: string | undefined;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const url = new URL(`${pds}/xrpc/com.atproto.repo.listRecords`);
+    url.searchParams.set("repo", DID);
+    url.searchParams.set("collection", COLLECTION);
+    url.searchParams.set("limit", String(PAGE_SIZE));
+    if (cursor) url.searchParams.set("cursor", cursor);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`The PDS responded with ${res.status}`);
+
+    const data: { records?: ATRecord[]; cursor?: string } = await res.json();
+    const batch = data.records ?? [];
+    records.push(...batch);
+    // The last page can still carry a cursor; the call after it comes back empty.
+    if (!data.cursor || data.cursor === cursor || batch.length === 0) break;
+    cursor = data.cursor;
+  }
+  return records;
+}
+
 export async function fetchBlogPosts(): Promise<BlogPost[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("blog");
   try {
-    const url = `${await getPds()}/xrpc/com.atproto.repo.listRecords?repo=${DID}&collection=${COLLECTION}&limit=100`;
-    const res = await fetch(url);
-
-    if (!res.ok) throw new Error(`The PDS responded with ${res.status}`);
-
-    const data = await res.json();
-    const records: ATRecord[] = data.records ?? [];
-
-    const posts: BlogPost[] = records
-      .filter((r) => r.value.publishedAt)
-      .map((r) => {
-        const {
-          title,
-          description: rawDesc,
-          path,
-          publishedAt,
-          coverImage,
-          content,
-        } = r.value;
-        const slug = path.replace(/^\//, "");
-        const pages = content?.pages ?? [];
-        const htmlContent = pages.length ? renderBlocks(pages) : "";
-        const image = getBlobUrl(coverImage);
-        const description = rawDesc
-          || (() => {
-            const plainText = stripHtml(htmlContent);
-            return plainText.slice(0, 300) + (plainText.length > 300 ? "…" : "");
-          })();
-
-        return {
-          uri: r.uri,
-          title,
-          link: `${LEAFLET_BASE}${path}`,
-          slug,
-          description,
-          content: htmlContent,
-          pubDate: publishedAt!,
-          image,
-        };
-      })
-      .sort(
-        (a, b) =>
-          new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime()
-      );
-
-    return posts;
+    const records = await listDocuments();
+    return records.filter(isPost).map(toPost).sort(newestFirst);
   } catch (err) {
     /* During `next build`, carry on without posts so an outage doesn't
        block deploys. At runtime, throw, so ISR keeps the last good version
@@ -454,9 +482,71 @@ export async function fetchBlogPosts(): Promise<BlogPost[]> {
   }
 }
 
-export async function fetchBlogPost(
-  slug: string
-): Promise<BlogPost | null> {
+/* A post's slug is its path, and Leaflet names the path after the record's
+   key: a TID, 13 characters of base32 whose first is no later than "j". */
+const RECORD_KEY = /^[2-7a-j][2-7a-z]{12}$/;
+
+export function isRecordKey(slug: string): boolean {
+  return RECORD_KEY.test(slug);
+}
+
+const TID_ALPHABET = "234567abcdefghijklmnopqrstuvwxyz";
+const DAY = 24 * 60 * 60 * 1000;
+/* How far back a key may be dated to count as a new post, and how far ahead
+   (clock skew). Older keys are in the list by now, so no stranger can make
+   the site look up any key they like. */
+const NEW_POST_WINDOW = 30 * DAY;
+const CLOCK_SKEW = 5 * 60 * 1000;
+
+/* When a record key was made, in milliseconds. A TID holds microseconds
+   since 1970 above 10 bits of clock ID, so its first 11 characters are the
+   microseconds and the last 2 the clock ID. Leaflet makes the key when it
+   publishes the post. */
+export function recordKeyTime(rkey: string): number {
+  let micros = 0;
+  for (const ch of rkey.slice(0, 11)) micros = micros * 32 + TID_ALPHABET.indexOf(ch);
+  return micros / 1000;
+}
+
+export function isRecentRecordKey(rkey: string, now: number): boolean {
+  if (!isRecordKey(rkey)) return false;
+  const time = recordKeyTime(rkey);
+  return time >= now - NEW_POST_WINDOW && time <= now + CLOCK_SKEW;
+}
+
+/* One post read straight from its record, for a post published after the
+   list was cached: a link to it from Leaflet or Bluesky must not end in a
+   404 while the list catches up. Only for a slug shaped like a record key
+   made in the last 30 days, and only a post of this blog whose path is
+   that key. */
+export async function fetchNewBlogPost(slug: string): Promise<BlogPost | null> {
+  if (!isRecordKey(slug)) return null;
+  return fetchPublishedRecord(slug);
+}
+
+async function fetchPublishedRecord(rkey: string): Promise<BlogPost | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("blog");
+  /* The current time is read here, inside the cache, as Cache Components
+     requires; the entry lasts minutes, so the window moves with it. */
+  if (!isRecentRecordKey(rkey, Date.now())) return null;
+  const url = new URL(`${await getPds()}/xrpc/com.atproto.repo.getRecord`);
+  url.searchParams.set("repo", DID);
+  url.searchParams.set("collection", COLLECTION);
+  url.searchParams.set("rkey", rkey);
+  const res = await fetch(url);
+  // A record that doesn't exist is a 400 (RecordNotFound).
+  if (res.status === 400) return null;
+  if (!res.ok) throw new Error(`The PDS responded with ${res.status}`);
+
+  const record: ATRecord = await res.json();
+  if (!isPost(record) || record.value.path !== `/${rkey}`) return null;
+  return toPost(record);
+}
+
+/* The cached list first, then the record itself. */
+export async function fetchBlogPost(slug: string): Promise<BlogPost | null> {
   const posts = await fetchBlogPosts();
-  return posts.find((p) => p.slug === slug) ?? null;
+  return posts.find((p) => p.slug === slug) ?? fetchNewBlogPost(slug);
 }

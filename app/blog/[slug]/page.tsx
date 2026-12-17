@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { revalidateTag } from "next/cache";
 import { notFound } from "next/navigation";
+import { after, connection } from "next/server";
+import { Suspense } from "react";
 import { FollowStrip } from "@/components/blog/FollowSubscribe";
 import { PostCover } from "@/components/blog/PostCover";
 import { formatDate } from "@/components/home/Latest";
 import { ArrowRight } from "@/components/ui/Button";
-import { fetchBlogPost, fetchBlogPosts } from "@/lib/blog";
+import { fetchBlogPost, fetchBlogPosts, fetchNewBlogPost, newestFirst } from "@/lib/blog";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { blogFeed, openGraphBase, sharedTwitter } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
@@ -53,12 +56,28 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
    posts are prerendered and cached, so the wait is short. */
 export const instant = false;
 
+/* Marks the cached post list stale, so /blog, the feed and the sitemap
+   list a post the page had to read from its record. Rendered for such a
+   post only. revalidateTag may only run once a response is done, and
+   after() breaks the background render that caches the page, so
+   connection() keeps this out of that render: it runs at request time. */
+async function RefreshPostList() {
+  await connection();
+  after(() => revalidateTag("blog", "max"));
+  return null;
+}
+
 export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
-  const posts = await fetchBlogPosts();
-  const index = posts.findIndex((p) => p.slug === slug);
-  if (index === -1) notFound();
-  const post = posts[index];
+  let posts = await fetchBlogPosts();
+  let post = posts.find((p) => p.slug === slug);
+  /* A post published after the list was cached is read from its record. */
+  const isNew = !post;
+  if (!post) {
+    post = (await fetchNewBlogPost(slug)) ?? notFound();
+    posts = [post, ...posts].sort(newestFirst);
+  }
+  const index = posts.indexOf(post);
 
   const isoDate = new Date(post.pubDate).toISOString();
   const url = `${siteUrl}/blog/${slug}`;
@@ -113,6 +132,14 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
 
   return (
     <>
+      {/* standard.site: names the post's record, so readers on AT Protocol
+          can verify this page. React moves the tag into <head>. */}
+      <link rel="site.standard.document" href={post.uri} />
+      {isNew && (
+        <Suspense fallback={null}>
+          <RefreshPostList />
+        </Suspense>
+      )}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
       <article className="frame mt-[var(--gutter)]" aria-labelledby="post-title">
