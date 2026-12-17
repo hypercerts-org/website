@@ -7,8 +7,7 @@ import { siteUrl } from "@/lib/site";
 /*
   The early documents of Hypercerts, kept as they were published. The PDFs
   in public/history/ are copies from the archived v1 repository
-  (hypercerts-org/hypercerts: docs/static/pdf and contracts/audits/marketplace).
-  In the sitemap.
+  (hypercerts-org/hypercerts, docs/static/pdf). In the sitemap.
 */
 
 const title = "History";
@@ -91,17 +90,6 @@ const items: Item[] = [
     title: "Introducing the Hypercerts Foundation",
     by: "Hypercerts Foundation",
     links: [{ href: "/history/introducing-the-hypercerts-foundation", label: "Read the announcement" }],
-  },
-  {
-    date: "2023-12-13",
-    when: "13 December 2023",
-    kind: "Smart contract audit",
-    title: "Hypercerts Marketplace",
-    by: "Trust Security",
-    links: [
-      { href: "/history/2023-12-13-trust-security-marketplace-audit-v1.pdf", label: "Version 1 (PDF)", external: true },
-      { href: "/history/2023-12-13-trust-security-marketplace-audit-v2.pdf", label: "Version 2 (PDF)", external: true },
-    ],
   },
 ];
 
