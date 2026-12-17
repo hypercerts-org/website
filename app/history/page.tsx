@@ -109,9 +109,6 @@ export default function HistoryPage() {
             Hypercerts v1, when a hypercert was a token on a blockchain. Since September 2025, hypercerts are records on
             AT Protocol.
           </p>
-          <div className="mt-5">
-            <TextLink href="/v1-retired">What happened to v1</TextLink>
-          </div>
         </div>
 
         <ol className="mt-14 border-t border-line md:mt-20" data-stagger>
