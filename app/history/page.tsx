@@ -77,20 +77,6 @@ const items: Item[] = [
     links: [{ href: "https://pl.xyz/blog/hypercert-new-primitive/", label: "Read the post", external: true }],
   },
   {
-    date: "2023-02-08",
-    when: "8 February 2023",
-    kind: "Security review",
-    title: "Security review of the Hypercerts protocol",
-    by: "pashov",
-    links: [
-      {
-        href: "https://github.com/hypercerts-org/hypercerts/blob/main/contracts/audits/protocol/20230208-security-review.md",
-        label: "Read the review (GitHub)",
-        external: true,
-      },
-    ],
-  },
-  {
     date: "2023-02-14",
     when: "14 February 2023",
     kind: "Whitepaper, draft v0",
