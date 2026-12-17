@@ -54,17 +54,21 @@ Next.js 16.5 (App Router, `cacheComponents`), React 19, Tailwind CSS 4. Next.js 
 | `RESEND_API_KEY` | Contact form delivery |
 | `RESEND_FROM_EMAIL` | Sender for contact emails. Defaults to `Hypercerts <no-reply@hypercerts.org>`; in production, use a subdomain verified in Resend, such as `no-reply@notify.hypercerts.org`, so mail the public can trigger doesn't share a sender with the main domain |
 | `CONTACT_TO_EMAIL` | Inbox that receives contact messages. Defaults to `team@hypercerts.org` |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis, set by the Vercel Marketplace integration. Holds only the daily count of confirmations. Without them (local development) there is no daily cap |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis, set by the Vercel Marketplace integration for Production, Preview and Development. Holds only the counters for the confirmation limits below. Without them no confirmation is sent, since nothing could limit it; messages still reach the team |
 | `CONTACT_CONFIRMATION_DAILY_CAP` | Most confirmations the whole site sends per UTC day. Defaults to `100` |
 | `PLAUSIBLE_SCRIPT_URL` | Analytics script to proxy. Defaults to the Foundation's script on analytics.hypercerts.org. Setting it also turns analytics on outside production |
 
-The contact form mails the team, with the visitor's address as `Reply-To`, and sends the visitor a fixed-text confirmation that repeats nothing they typed. Anyone can type any address, so the confirmation has three limits:
+The contact form mails the team, with the visitor's address as `Reply-To`, and sends the visitor a fixed-text confirmation that repeats nothing they typed. Anyone can type any address, so the confirmation has these limits:
 
 - **One per mailbox per 24 hours:** a Resend idempotency key per mailbox, with letter case, `+tag` and Gmail dots folded.
 - **Only for visitors [Vercel BotID](https://vercel.com/docs/botid) passes:** an invisible check in the browser (`instrumentation-client.ts`). Other requests still reach the team, marked `[Flagged as automated]`. BotID's server check needs the project's OIDC token setting.
-- **A daily cap across the site:** past it, messages still reach the team without a confirmation.
+- **Five per client per 24 hours:** per IP address, or per /64 network for IPv6, as Vercel reports it in `x-real-ip`.
+- **Three per recipient domain per 24 hours:** per registrable domain, so a catch-all domain (`a1@`, `a2@example.org`) or subdomain addressing (`anything@user.fastmail.com`) can't turn one inbox into many mailboxes. Public mailbox providers whose other spellings the mailbox key already folds (Gmail, Outlook, Hotmail, Live, MSN, Yahoo, iCloud, AOL) are exempt. Other providers share the limit; if that ever costs real visitors their confirmation, add the provider to the list in `lib/contact-limits.ts` once you know how it spells aliases.
+- **A daily cap across the site:** `CONTACT_CONFIRMATION_DAILY_CAP` per UTC day.
 
-The endpoint also relies on a Vercel Firewall rate limit for `/api/contact`; recreate it on a new project.
+The last three are counters in Redis (`lib/contact-limits.ts`), checked in that order; a request one of them refuses doesn't count against the next. A client's or domain's 24 hours start with its first count. Redis stores the client and the domain only as an HMAC keyed with the Redis token, never as they are, and drops them after 24 hours. Past any limit, or if Redis can't be reached, the message still reaches the team and the visitor sees the same response; only the confirmation is skipped.
+
+The endpoint also has a Vercel Firewall rule, set in the dashboard, not in code: at most 2 POSTs to `/api/contact` per IP per 10 minutes. Recreate it on a new project.
 
 ### Analytics
 
