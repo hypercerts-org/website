@@ -71,11 +71,18 @@ const orgJsonLd = {
       "@id": `${siteUrl}/#organization`,
       name: "Hypercerts Foundation",
       url: siteUrl,
-      logo: `${siteUrl}/img/hypercerts_logo_horizontal.svg`,
+      // The Hypercerts mark: square, and at least 112px, as Google asks.
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl}/brand/mark/mark.png`,
+        width: 681,
+        height: 681,
+      },
       description:
         "An independent nonprofit stewarding the Hypercerts protocol, maintaining open infrastructure, and helping organizations participate.",
       email: links.email,
-      sameAs: [links.bluesky, links.twitter, links.github, links.linkedin, links.telegram],
+      // Profiles only: no invite links. X under its current domain.
+      sameAs: [links.bluesky, links.linkedin, links.github, "https://x.com/hypercerts"],
     },
     {
       "@type": "WebSite",
